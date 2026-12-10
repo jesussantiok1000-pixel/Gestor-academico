@@ -6,7 +6,7 @@
   <meta name="description" content="Sistema de gestión académica institucional Aula">
   <meta name="theme-color" content="#101521">
   <title>Aula · Gestión académica</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
   <link rel="stylesheet" href="/vendor/bootstrap.css">
   <link rel="stylesheet" href="/vendor/icons.css">
   <link rel="stylesheet" href="/css/estilos.css">
@@ -19,9 +19,11 @@
       <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir navegación">
         <i class="bi bi-list" aria-hidden="true"></i>
       </button>
-      <a class="brand" href="#dashboard" aria-label="Aula, inicio">
-        <img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">
-        <span>Aula <small>Enterprise</small></span>
+      <a class="brand" href="#dashboard" aria-label="ERP Académico, inicio">
+        <picture>
+          <source media="(max-width: 380px)" srcset="/favicon.png" width="64" height="64">
+          <img class="brand-mark" src="/media/logo-erp.webp" width="480" height="104" alt="">
+        </picture>
       </a>
     </div>
     <button class="quick-search" id="open-navigation-search" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">

@@ -105,20 +105,12 @@ a { text-decoration: none; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: var(--ink);
-  font: 780 1.24rem/1.1 "Plus Jakarta Sans", sans-serif;
-  letter-spacing: -.04em;
+  padding: 5px 8px;
+  background: #e7f1ff;
+  border-radius: 8px;
 }
-.brand:hover { color: var(--ink); }
-.brand > span { white-space: nowrap; }
-.brand small {
-  color: var(--muted);
-  font: 600 .74rem/1.2 var(--bs-body-font-family);
-  letter-spacing: 0;
-  margin-left: 3px;
-}
-.brand-mark { display: block; flex-shrink: 0; }
+.brand:hover { background: #f4f8ff; }
+.brand-mark { display: block; width: 162px; height: auto; }
 .topbar .menu-toggle { display: none; }
 
 .quick-search {
@@ -604,7 +596,8 @@ dialog[open] { animation: dialog-in 180ms var(--motion-ease) both; }
   background-position: center, 66% center;
   border-right: 1px solid var(--line);
 }
-.login-intro .brand { align-self: start; }
+.login-intro .brand { align-self: start; padding: 8px 11px; }
+.login-intro .brand-mark { width: 205px; max-width: 100%; }
 .login-copy { max-width: 625px; }
 .login-intro h1 { max-width: 12ch; margin: 0 0 13px; font-size: clamp(2.8rem, 5.5vw, 5.35rem); line-height: 1.02; letter-spacing: -.068em; color: #f2f7ff; }
 .login-description { margin: 0; color: #d7e2f5; font-size: clamp(.94rem, 1.7vw, 1.17rem); }
@@ -642,9 +635,8 @@ dialog[open] { animation: dialog-in 180ms var(--motion-ease) both; }
     padding: 6px 10px;
   }
   .topbar-brand { gap: 5px; }
-  .brand { gap: 6px; font-size: 1.1rem; }
-  .topbar .brand-mark { width: 29px; height: 29px; }
-  .topbar .brand small, .account-chevron, .topbar .user-identity { display: none; }
+  .topbar .brand-mark { width: 142px; }
+  .account-chevron, .topbar .user-identity { display: none; }
   .user-chip { padding: 4px; }
   .topbar .menu-toggle { display: inline-grid; font-size: 1.22rem; }
   .quick-search { min-height: 40px; min-width: 39px; gap: 0; justify-content: center; padding: 0 9px; }
@@ -708,6 +700,7 @@ dialog[open] { animation: dialog-in 180ms var(--motion-ease) both; }
 }
 
 @media (max-width: 380px) {
+  .topbar .brand-mark { width: 28px; }
   [data-view="dashboard"] .page-actions { grid-template-columns: minmax(0, 1fr); }
 }
 
