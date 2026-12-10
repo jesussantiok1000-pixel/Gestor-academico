@@ -12,6 +12,7 @@ function connectionOptions() {
     password: url ? decodeURIComponent(url.password) : process.env.DB_PASSWORD,
     charset: 'utf8mb4',
     decimalNumbers: true,
+    dateStrings: ['DATE'],
     connectTimeout: 10000,
   };
   if (!options.database || !options.user) {
@@ -33,7 +34,7 @@ async function call(procedure, args = []) {
   if (!/^sp_[a-z_]+$/.test(procedure)) throw new Error('Procedimiento desconocido.');
   pool ??= mysql.createPool({
     ...connectionOptions(),
-    connectionLimit: 4,
+    connectionLimit: 6,
     maxIdle: 1,
     idleTimeout: 15000,
     enableKeepAlive: false,
@@ -41,7 +42,9 @@ async function call(procedure, args = []) {
   });
   const placeholders = args.map(() => '?').join(', ');
   const [results] = await pool.execute(`CALL ${procedure}(${placeholders})`, args);
-  return results.slice(0, -1);
+  // Un CALL devuelve sus conjuntos de resultados seguidos de una cabecera final;
+  // los procedimientos que solo escriben devuelven únicamente la cabecera.
+  return Array.isArray(results) ? results.slice(0, -1) : [];
 }
 
 async function close() {

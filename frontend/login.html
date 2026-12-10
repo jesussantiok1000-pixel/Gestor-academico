@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acceso al sistema de gestión académica Aula">
+  <meta name="theme-color" content="#16243a">
+  <title>Iniciar sesión · Aula</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/bootstrap.css">
+  <link rel="stylesheet" href="/vendor/icons.css">
+  <link rel="stylesheet" href="/css/estilos.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body class="login-page">
+  <main class="login-layout">
+    <section class="login-intro" aria-labelledby="intro-title">
+      <a class="brand" href="/login.html">
+        <span class="brand-mark"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+        <span>Aula<small>Gestión académica institucional</small></span>
+      </a>
+      <div>
+        <h1 id="intro-title">Toda la vida académica en un solo lugar.</h1>
+        <ul class="login-points">
+          <li><i class="bi bi-calendar2-check" aria-hidden="true"></i>Matrícula con control de cupos, horarios y prerrequisitos.</li>
+          <li><i class="bi bi-clipboard-data" aria-hidden="true"></i>Notas ponderadas, cierre de actas y boletas imprimibles.</li>
+          <li><i class="bi bi-shield-lock" aria-hidden="true"></i>Accesos por rol y auditoría de cada operación.</li>
+        </ul>
+      </div>
+      <p class="login-foot">Sails.js · Express.js · MySQL</p>
+    </section>
+
+    <section class="login-card" aria-labelledby="login-title">
+      <h2 id="login-title">Iniciar sesión</h2>
+      <p class="section-caption">Ingresa con tu usuario o DNI y tu contraseña.</p>
+      <form id="login-form" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="usuario">Usuario, DNI o correo</label>
+          <input class="form-control" id="usuario" name="usuario" autocomplete="username" maxlength="150" required aria-describedby="usuario-error">
+          <div class="invalid-feedback" id="usuario-error"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="clave">Contraseña</label>
+          <div class="input-group has-validation">
+            <input class="form-control" id="clave" name="clave" type="password" autocomplete="current-password" maxlength="200" required aria-describedby="clave-error">
+            <button class="btn btn-secondary" type="button" id="toggle-password" aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+            <div class="invalid-feedback" id="clave-error"></div>
+          </div>
+        </div>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="btn btn-primary w-100 mt-2" type="submit" id="login-submit">Ingresar</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

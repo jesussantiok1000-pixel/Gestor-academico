@@ -1,0 +1,26 @@
+# systemd · alternativa a PM2 en un VPS.
+#   sudo cp deploy/aula.service /etc/systemd/system/aula.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aula
+#   journalctl -u aula -f
+[Unit]
+Description=Aula Enterprise (Sails.js + Express.js)
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aula
+WorkingDirectory=/opt/aula
+ExecStartPre=/usr/bin/node --env-file=/opt/aula/.env scripts/migrate.js
+ExecStart=/usr/bin/node --env-file=/opt/aula/.env scripts/start.js
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3000 REPORT_PORT=3001
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

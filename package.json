@@ -1,8 +1,8 @@
 {
-  "name": "aula-registro-academico",
-  "version": "1.1.0",
+  "name": "aula-enterprise",
+  "version": "2.0.0",
   "private": true,
-  "description": "Sistema de gestión académica con Sails.js, Express.js y MySQL",
+  "description": "Sistema académico institucional: Sails.js (API REST) + Express.js (reportes) + MySQL con procedimientos almacenados.",
   "overrides": {
     "sails": {
       "express": "4.22.3",
@@ -22,8 +22,12 @@
     "start:reportes": "node --env-file-if-exists=.env backend-express/server.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
     "db:seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "db:admin": "node --env-file-if-exists=.env scripts/admin.js",
+    "db:bundle": "node scripts/exportar-sql.js",
+    "setup": "npm run db:migrate && npm run db:seed",
     "test": "node --test",
-    "test:integracion": "node --env-file-if-exists=.env scripts/check-integration.js"
+    "test:integracion": "node --env-file-if-exists=.env scripts/check-integration.js",
+    "verificar": "node --test && node scripts/exportar-sql.js --check && node --env-file-if-exists=.env scripts/check-integration.js"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

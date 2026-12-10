@@ -4,10 +4,7 @@ const db = require('../database/client');
 
 function lift() {
   const production = process.env.NODE_ENV === 'production';
-  const { ADMIN_USER: user, ADMIN_PASSWORD: password, REPORT_TOKEN: token } = process.env;
-  if ((production || user || password) && (!user || user.includes(':') || !password || password.length < 16)) {
-    throw new Error('Configura ADMIN_USER y ADMIN_PASSWORD (mínimo 16 caracteres).');
-  }
+  const { REPORT_TOKEN: token } = process.env;
   if (!token || token.length < 24) throw new Error('REPORT_TOKEN debe tener al menos 24 caracteres.');
 
   const app = new Sails();

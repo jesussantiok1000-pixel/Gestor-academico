@@ -1,11 +1,13 @@
+// Rutas de la API REST de Aula Enterprise. Todas responden JSON (salvo los documentos
+// imprimibles del acta y la boleta). Los permisos de cada acción están en config/policies.js.
 const db = require('../../database/client');
 const reports = require('../api/services/reportes');
-const { resources } = require('../api/models/recursos');
 
 const routes = {
+  // Salud del sistema (públicas): la primera la usa el hosting para saber si la app arrancó.
   'GET /salud': async (_req, res) => {
     try {
-      await reports.request('/reportes/resumen');
+      await reports.request('/reportes/salud');
       res.json({ estado: 'ok' });
     } catch {
       res.status(503).json({ estado: 'pendiente' });
@@ -13,23 +15,59 @@ const routes = {
   },
   'GET /api/salud': async (_req, res) => {
     try {
-      await db.call('sp_resumen_academico');
+      await db.call('sp_periodo_vigente', [0]);
       res.json({ estado: 'ok', baseDatos: 'conectada' });
     } catch {
       res.status(503).json({ estado: 'pendiente', baseDatos: 'no disponible' });
     }
   },
-  'GET /api/dashboard': { action: 'reportes/summary' },
-  'GET /api/notas/promedios/:id': { action: 'reportes/averages' },
+
+  // Autenticación
+  'POST /api/auth/login': { action: 'auth/login' },
+  'POST /api/auth/logout': { action: 'auth/logout' },
+  'GET /api/auth/sesion': { action: 'auth/profile' },
+  'PUT /api/auth/clave': { action: 'auth/changePassword' },
+
+  // Panel y reportes
+  'GET /api/dashboard': { action: 'reportes/dashboard' },
+  'GET /api/reportes/ranking': { action: 'reportes/ranking' },
+  'GET /api/estudiantes/:id/boleta': { action: 'reportes/report' },
+  'GET /api/estudiantes/:id/historial': { action: 'reportes/history' },
+
+  // Secciones: registro de notas, evaluaciones y actas
+  'GET /api/secciones/:id/registro': { action: 'secciones/sheet' },
+  'PUT /api/secciones/:id/notas': { action: 'secciones/saveGrades' },
+  'POST /api/secciones/:id/evaluaciones': { action: 'secciones/addEvaluation' },
+  'POST /api/secciones/:id/cerrar-acta': { action: 'secciones/closeRecord' },
+  'POST /api/secciones/:id/reabrir-acta': { action: 'secciones/reopenRecord' },
+  'GET /api/secciones/:id/acta': { action: 'secciones/record' },
+  'PUT /api/evaluaciones/:id': { action: 'evaluaciones/update' },
+  'DELETE /api/evaluaciones/:id': { action: 'evaluaciones/remove' },
+
+  // Matrículas: se registran, se consultan y se retiran (no se editan)
+  'GET /api/matriculas': { action: 'matriculas/list' },
+  'GET /api/matriculas/:id': { action: 'matriculas/get' },
+  'POST /api/matriculas': { action: 'matriculas/create' },
+  'POST /api/matriculas/:id/retiro': { action: 'matriculas/withdraw' },
+  'DELETE /api/matriculas/:id': { action: 'matriculas/remove' },
+
+  // Cuentas y auditoría
+  'PUT /api/usuarios/:id/clave': { action: 'usuarios/resetPassword' },
+  'GET /api/auditoria': { action: 'auditoria/list' },
 };
 
-for (const name of Object.keys(resources)) {
+// CRUD completo: GET lista, GET por id, POST, PUT y DELETE.
+for (const name of ['estudiantes', 'docentes', 'cursos', 'periodos', 'secciones', 'notas', 'usuarios']) {
   routes[`GET /api/${name}`] = { action: `${name}/list` };
   routes[`GET /api/${name}/:id`] = { action: `${name}/get` };
   routes[`POST /api/${name}`] = { action: `${name}/create` };
   routes[`PUT /api/${name}/:id`] = { action: `${name}/update` };
   routes[`DELETE /api/${name}/:id`] = { action: `${name}/remove` };
-  if (name !== 'notas') routes[`GET /api/opciones/${name}`] = { action: `${name}/options` };
+}
+
+// Listas cortas para los selectores de los formularios.
+for (const name of ['estudiantes', 'docentes', 'cursos', 'periodos', 'secciones']) {
+  routes[`GET /api/opciones/${name}`] = { action: `${name}/options` };
 }
 
 module.exports.routes = routes;

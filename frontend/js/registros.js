@@ -1,33 +1,45 @@
+// Vista genérica de un módulo: búsqueda, filtros, tabla paginada y acciones por fila.
 import { api } from './api.js';
 import { openDetails } from './detalle.js';
 import { confirmRemoval, openEditor } from './editor.js';
-import { openAverages } from './promedios.js';
-import { $, escape, formatGrade, formatNumber, icon } from './vista.js';
+import { $, badge, escape, fillOptions, formatDate, formatDateTime, formatNumber, grade, icon } from './vista.js';
 
-function cells(record, columns) {
-  return columns.map(([, field]) => {
-    if (field === 'calificacion') {
-      return `<td><span class="note ${record.calificacion < 11 ? 'is-low' : ''}">${formatGrade.format(record.calificacion)}</span></td>`;
-    }
-    return `<td>${escape(typeof field === 'function' ? field(record) : record[field])}</td>`;
-  }).join('');
+export function formatCell(record, [, field, format]) {
+  const value = typeof field === 'function' ? field(record) : record[field];
+  if (format === 'badge') return badge(value);
+  if (format === 'grade') return `<span class="note ${value !== null && value !== undefined && value < 11 ? 'is-low' : ''}">${grade(value)}</span>`;
+  if (format === 'date') return escape(formatDate(value));
+  if (format === 'datetime') return escape(formatDateTime(value));
+  if (format === 'code') return `<code class="detail-code">${escape(value)}</code>`;
+  return escape(value ?? '—');
 }
 
-export function showRecords(main, key, module, signal) {
+export function showRecords(main, key, module, user, signal) {
+  const can = (roles) => !roles || roles.includes(user.rol);
+  const canCreate = !module.readonly && can(module.writeRoles || module.roles);
+  const canEdit = canCreate && module.editable !== false;
+  const canDelete = !module.readonly && can(module.deleteRoles || module.writeRoles || module.roles);
+  const filters = module.filters || [];
+
   main.innerHTML = `
     <div class="heading page-heading">
       <div><h1>${module.title}</h1><p>${module.description}</p></div>
       <div class="page-actions">
-        ${key === 'notas' ? `<button class="btn btn-secondary" type="button" id="show-averages">${icon('bar-chart')} Promedios</button>` : ''}
-        <button class="btn btn-primary" type="button" id="new-record">${icon('plus-lg')} Registrar ${module.singular}</button>
+        ${canCreate ? `<button class="btn btn-primary" type="button" id="new-record">${icon('plus-lg')} Registrar ${module.singular}</button>` : ''}
       </div>
     </div>
     <section class="table-panel" aria-label="Registro de ${module.title.toLowerCase()}">
       <div class="table-tools">
         <form class="search" role="search">
+          ${filters.map((filter) => `
+            <label class="visually-hidden" for="filter-${filter.name}">${filter.label}</label>
+            <select class="form-select" id="filter-${filter.name}" name="${filter.name}">
+              <option value="">${filter.label}: todos</option>
+              ${(filter.choices || []).map(([value, label]) => `<option value="${escape(value)}">${escape(label)}</option>`).join('')}
+            </select>`).join('')}
           <label class="visually-hidden" for="search-query">${module.search}</label>
           <input class="form-control" id="search-query" type="search" maxlength="100" placeholder="${module.search}">
-          <button class="btn btn-secondary" type="submit">Buscar</button>
+          <button class="btn btn-secondary" type="submit">${icon('search')} Buscar</button>
         </form>
         <p class="table-status" role="status" id="table-status"></p>
       </div>
@@ -35,12 +47,34 @@ export function showRecords(main, key, module, signal) {
     </section>`;
   const status = $('#table-status', main);
   const content = $('#table-content', main);
-  const input = $('#search-query', main);
-  let query = '';
+  const form = $('.search', main);
+  let params = { q: '' };
   let page = 1;
   let activeRequest;
   let records = [];
   signal.addEventListener('abort', () => activeRequest?.abort(), { once: true });
+
+  for (const filter of filters.filter((item) => item.options)) {
+    api(`/opciones/${filter.options}`, { signal }).then(({ datos }) => {
+      const select = form.elements.namedItem(filter.name);
+      fillOptions(select, datos, `${filter.label}: todos`);
+    }).catch(() => {});
+  }
+
+  function actionsFor(record) {
+    const buttons = [`<button class="icon-button" type="button" data-action="view" data-id="${record.id}" title="Consultar" aria-label="Consultar ${escape(module.label(record))}">${icon('eye')}</button>`];
+    for (const extra of module.rowActions || []) {
+      if (extra.when && !extra.when(record)) continue;
+      if (extra.href) {
+        buttons.push(`<a class="icon-button" href="${extra.href(record)}" title="${extra.label}" aria-label="${extra.label}: ${escape(module.label(record))}">${icon(extra.icon)}</a>`);
+      } else if (canCreate) {
+        buttons.push(`<button class="icon-button" type="button" data-action="${extra.action}" data-id="${record.id}" title="${extra.label}" aria-label="${extra.label}: ${escape(module.label(record))}">${icon(extra.icon)}</button>`);
+      }
+    }
+    if (canEdit) buttons.push(`<button class="icon-button" type="button" data-action="edit" data-id="${record.id}" title="Editar" aria-label="Editar ${escape(module.label(record))}">${icon('pencil')}</button>`);
+    if (canDelete) buttons.push(`<button class="icon-button delete" type="button" data-action="delete" data-id="${record.id}" title="Eliminar" aria-label="Eliminar ${escape(module.label(record))}">${icon('trash3')}</button>`);
+    return buttons.join('');
+  }
 
   async function load() {
     if (signal.aborted) return;
@@ -50,8 +84,8 @@ export function showRecords(main, key, module, signal) {
     status.textContent = 'Cargando…';
     content.setAttribute('aria-busy', 'true');
     try {
-      const params = new URLSearchParams({ q: query, pagina: page });
-      const { datos, paginacion: { total, limite } } = await api(`/${key}?${params}`, { signal: active });
+      const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '')), pagina: page });
+      const { datos, paginacion: { total, limite } } = await api(`/${key}?${query}`, { signal: active });
       if (active.aborted) return;
       const pages = Math.max(1, Math.ceil(total / limite));
       if (page > pages) {
@@ -62,7 +96,8 @@ export function showRecords(main, key, module, signal) {
       records = datos;
       status.textContent = `${formatNumber.format(total)} ${total === 1 ? 'registro' : 'registros'}`;
       if (!datos.length) {
-        content.innerHTML = `<p class="empty">${query ? 'No hay resultados para esta búsqueda.' : `Aún no hay registros. Selecciona «Registrar ${module.singular}» para empezar.`}</p>`;
+        const filtered = Object.values(params).some(Boolean);
+        content.innerHTML = `<p class="empty">${filtered ? 'No hay resultados para esta búsqueda.' : canCreate ? `Aún no hay registros. Selecciona «Registrar ${module.singular}» para empezar.` : 'Aún no hay registros.'}</p>`;
         return;
       }
 
@@ -71,12 +106,8 @@ export function showRecords(main, key, module, signal) {
           <table class="table">
             <thead><tr>${module.columns.map(([title]) => `<th scope="col">${title}</th>`).join('')}<th scope="col">Acciones</th></tr></thead>
             <tbody>${datos.map((record) => `<tr>
-              ${cells(record, module.columns)}
-              <td>
-                <button class="icon-button" type="button" data-action="view" data-id="${record.id}" title="Consultar" aria-label="Consultar ${escape(module.label(record))}">${icon('eye')}</button>
-                <button class="icon-button" type="button" data-action="edit" data-id="${record.id}" title="Editar" aria-label="Editar ${escape(module.label(record))}">${icon('pencil')}</button>
-                <button class="icon-button delete" type="button" data-action="delete" data-id="${record.id}" title="Eliminar" aria-label="Eliminar ${escape(module.label(record))}">${icon('trash3')}</button>
-              </td>
+              ${module.columns.map((column) => `<td>${formatCell(record, column)}</td>`).join('')}
+              <td>${actionsFor(record)}</td>
             </tr>`).join('')}</tbody>
           </table>
         </div>
@@ -89,21 +120,24 @@ export function showRecords(main, key, module, signal) {
       if (!active.aborted) {
         records = [];
         status.textContent = '';
-        content.innerHTML = `<p class="empty" role="alert">${escape(error.message)} <button type="button" class="btn btn-secondary" data-retry>Reintentar</button></p>`;
+        content.innerHTML = `<p class="empty" role="alert">${escape(error.message)} <button type="button" class="btn btn-secondary btn-sm" data-retry>Reintentar</button></p>`;
       }
     } finally {
       if (!active.aborted) content.setAttribute('aria-busy', 'false');
     }
   }
 
-  $('.search', main).addEventListener('submit', (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
-    query = input.value.trim();
+    params = { q: $('#search-query', main).value.trim() };
+    for (const filter of filters) params[filter.name] = form.elements.namedItem(filter.name).value;
     page = 1;
     load();
   });
-  $('#new-record', main).addEventListener('click', () => openEditor(key, module, undefined, load));
-  $('#show-averages', main)?.addEventListener('click', openAverages);
+  form.addEventListener('change', (event) => {
+    if (event.target.tagName === 'SELECT') form.requestSubmit();
+  });
+  $('#new-record', main)?.addEventListener('click', () => openEditor(key, module, undefined, load));
   content.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -115,9 +149,11 @@ export function showRecords(main, key, module, signal) {
 
     const record = records.find(({ id }) => id === Number(button.dataset.id));
     if (!record) return;
-    if (button.dataset.action === 'view') openDetails(key, module, record.id);
-    if (button.dataset.action === 'edit') openEditor(key, module, record.id, load);
-    if (button.dataset.action === 'delete') confirmRemoval(key, module, record, load);
+    const { action } = button.dataset;
+    if (action === 'view') return openDetails(key, module, record.id, record);
+    if (action === 'edit') return openEditor(key, module, record.id, load);
+    if (action === 'delete') return confirmRemoval(key, module, record, load);
+    return module.rowActions?.find((item) => item.action === action)?.run(record, load);
   });
   load();
 }

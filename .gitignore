@@ -5,3 +5,4 @@ node_modules/
 .runtime/
 *.log
 coverage/
+database/dist/aula_admin.sql

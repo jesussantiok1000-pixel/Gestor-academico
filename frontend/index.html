@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Panel de gestión académica de Aula">
+  <meta name="description" content="Sistema de gestión académica institucional Aula">
   <meta name="theme-color" content="#16243a">
-  <title>Panel de control · Aula</title>
+  <title>Aula · Gestión académica</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/bootstrap.css">
   <link rel="stylesheet" href="/vendor/icons.css">
   <link rel="stylesheet" href="/css/estilos.css">
   <script type="module" src="/js/app.js"></script>
 </head>
-<body>
+<body hidden>
   <a class="skip-link" href="#contenido">Ir al contenido</a>
   <div class="app-shell">
     <aside class="sidebar">
@@ -22,18 +23,17 @@
       <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="menu" aria-expanded="false">
         <i class="bi bi-list" aria-hidden="true"></i><span>Menú</span>
       </button>
-      <nav class="navigation" id="menu" aria-label="Navegación principal">
-        <a href="#dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Panel de control</a>
-        <a href="#estudiantes"><i class="bi bi-people" aria-hidden="true"></i>Estudiantes</a>
-        <a href="#docentes"><i class="bi bi-person-video3" aria-hidden="true"></i>Docentes</a>
-        <a href="#cursos"><i class="bi bi-journals" aria-hidden="true"></i>Cursos</a>
-        <a href="#notas"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Notas</a>
-      </nav>
+      <nav class="navigation" id="menu" aria-label="Navegación principal"></nav>
     </aside>
     <div class="workspace">
       <header class="topbar">
         <span id="breadcrumb"><i class="bi bi-house-door" aria-hidden="true"></i><span>Aula</span><i class="bi bi-chevron-right" aria-hidden="true"></i><span id="location-label">Panel de control</span></span>
-        <time id="today"></time>
+        <div class="user-bar">
+          <time id="today"></time>
+          <span class="user-chip"><i class="bi bi-person-circle" aria-hidden="true"></i><span><b id="user-name"></b><small id="user-role"></small></span></span>
+          <button class="icon-button" type="button" id="change-password" title="Cambiar contraseña" aria-label="Cambiar contraseña"><i class="bi bi-key" aria-hidden="true"></i></button>
+          <button class="icon-button" type="button" id="logout" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
+        </div>
       </header>
       <main id="contenido" tabindex="-1"></main>
     </div>
@@ -68,25 +68,13 @@
 
   <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-description">
     <form method="dialog">
-      <div class="dialog-heading"><h2 id="confirm-title">Eliminar registro</h2></div>
+      <div class="dialog-heading"><h2 id="confirm-title">Confirmar</h2></div>
       <div class="dialog-body"><p class="mb-0" id="confirm-description"></p></div>
       <div class="dialog-actions">
         <button class="btn btn-secondary" value="cancelar" autofocus>Cancelar</button>
-        <button class="btn btn-danger" value="eliminar">Eliminar</button>
+        <button class="btn btn-danger" value="aceptar" id="confirm-accept">Aceptar</button>
       </div>
     </form>
-  </dialog>
-
-  <dialog id="averages" aria-labelledby="averages-title">
-    <div class="dialog-heading">
-      <h2 id="averages-title">Promedios por estudiante</h2>
-      <button type="button" class="icon-button" data-close aria-label="Cerrar promedios"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-    </div>
-    <div class="dialog-body">
-      <label class="form-label" for="average-student">Estudiante</label>
-      <select class="form-select" id="average-student"><option value="">Selecciona un estudiante</option></select>
-      <div id="average-result" role="status" aria-live="polite"></div>
-    </div>
   </dialog>
 </body>
 </html>

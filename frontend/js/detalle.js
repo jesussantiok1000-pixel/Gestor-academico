@@ -1,5 +1,6 @@
 import { api } from './api.js';
-import { $, escape, formatGrade } from './vista.js';
+import { formatCell } from './registros.js';
+import { $ } from './vista.js';
 
 const dialog = $('#details');
 const title = $('#details-title');
@@ -9,7 +10,7 @@ let request;
 $('[data-close]', dialog).addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => { if (!dialog.open) request?.abort(); });
 
-export async function openDetails(resource, module, id) {
+export async function openDetails(resource, module, id, loaded) {
   if (dialog.open) return;
   request?.abort();
   request = new AbortController();
@@ -18,12 +19,12 @@ export async function openDetails(resource, module, id) {
   content.textContent = 'Cargando registro…';
   dialog.showModal();
   try {
-    const { datos } = await api(`/${resource}/${id}`, { signal });
+    // La auditoría no tiene consulta individual: se muestra la fila ya cargada.
+    const { datos } = module.readonly ? { datos: loaded } : await api(`/${resource}/${id}`, { signal });
     if (signal.aborted) return;
-    content.innerHTML = `<dl class="record-details">${module.columns.map(([label, field]) => {
-      const value = typeof field === 'function' ? field(datos) : datos[field];
-      return `<div><dt>${label}</dt><dd>${escape(field === 'calificacion' ? formatGrade.format(value) : value)}</dd></div>`;
-    }).join('')}</dl>`;
+    content.innerHTML = `<dl class="record-details">${module.columns.map((column) => (
+      `<div><dt>${column[0]}</dt><dd>${formatCell(datos, column)}</dd></div>`
+    )).join('')}</dl>`;
   } catch (error) {
     if (!signal.aborted) content.textContent = error.message;
   }
