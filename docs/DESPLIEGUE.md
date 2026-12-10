@@ -159,3 +159,13 @@ sudo certbot --nginx -d aula.midominio.edu && sudo nginx -t && sudo systemctl re
 | `ADMIN_USER`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` | — | Primer administrador (`db:migrate`) o recuperación (`db:admin`) |
 | `ALLOW_DEMO_SEED` | — | `true` permite `db:seed` en producción |
 | `REPORT_TOKEN` | aleatorio | Token Sails → Express. Solo hace falta definirlo si se arrancan los procesos por separado |
+
+## Despliegue gratuito en Render + MySQL externo
+
+1. Crea una base MySQL gratuita (Aiven o TiDB Cloud) y copia su URL `mysql://usuario:clave@host:puerto/base`.
+2. En render.com: **New → Blueprint**, elige este repositorio y la rama `main`.
+3. Al pedirlo, completa `DATABASE_URL`, `ADMIN_PASSWORD` (10 a 72 caracteres, con letras y números) y `ADMIN_EMAIL`.
+4. Render construye la imagen, aplica las migraciones y crea el administrador `direccion`.
+5. La dirección pública es `https://erp-academico.onrender.com` (HTTPS incluido). Con el plan gratuito el servicio se duerme tras unos 15 minutos sin uso y tarda cerca de un minuto en despertar.
+
+No cargues los datos de demostración en producción: sus contraseñas están publicadas en el repositorio.

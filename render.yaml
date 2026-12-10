@@ -1,0 +1,26 @@
+# Blueprint de Render (plan gratuito): crea el servicio web desde el Dockerfile.
+# La base MySQL es externa (Aiven o TiDB Cloud, planes gratuitos): pega su URL en DATABASE_URL.
+services:
+  - type: web
+    name: erp-academico
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /salud
+    # Aplica las migraciones pendientes y crea el administrador antes de arrancar.
+    dockerCommand: sh -c "node scripts/migrate.js && node scripts/start.js"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_USER
+        value: direccion
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
