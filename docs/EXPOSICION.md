@@ -11,15 +11,16 @@ Este documento es la fuente del material de exposición. El agente `.claude/agen
 | Criterio (peso) | Qué demostrar | Evidencia en el proyecto |
 | --- | --- | --- |
 | Arquitectura de tres capas (15 %) | Cada capa con una sola responsabilidad; se comunican por HTTP + JSON y `CALL` | Carpetas `frontend/`, `backend-sails/`, `backend-express/`, `database/`. Diagrama en `docs/ARQUITECTURA.md` |
-| Cuatro módulos CRUD (25 %) | Se exigen 4; el sistema tiene **8 módulos con CRUD completo** | Estudiantes, docentes, cursos, periodos, secciones, notas, usuarios (CRUD) + matrículas (alta, retiro, baja) |
+| Cuatro módulos CRUD (25 %) | Catálogos y flujo académico | Facultades, carreras, planes, estudiantes, docentes, cursos, periodos, secciones, notas, usuarios y matrículas |
 | Validaciones JS y backend (15 %) | Doble validación y mensajes por campo | `frontend/js/validaciones.js` (en vivo) → `backend-sails/api/models/recursos.js` (Zod, `strictObject`) → `CHECK` y `SIGNAL` en MySQL |
-| Procedimientos y MySQL (20 %) | Todo el CRUD pasa por procedimientos; reglas transaccionales | 74 procedimientos, 4 vistas, 10 `CHECK`, 16 claves foráneas, auditoría, `FOR UPDATE`, `JSON_TABLE`, CTE recursivo |
-| API REST, Sails y Express (10 %) | Verbos y códigos HTTP correctos; Sails principal y Express complementario | 64 rutas `/api` (`config/routes.js`), políticas (`config/policies.js`), Express con 7 rutas internas de reportes |
+| Procedimientos y MySQL (20 %) | Todo el CRUD pasa por procedimientos; reglas transaccionales | 94 procedimientos, 8 vistas, 12 `CHECK`, 21 claves foráneas, auditoría, `FOR UPDATE`, `JSON_TABLE`, CTE recursivo |
+| API REST, Sails y Express (10 %) | Verbos y códigos HTTP correctos; Sails principal y Express complementario | 81 rutas `/api` (`config/routes.js`), políticas (`config/policies.js`), Express con 7 rutas internas de reportes |
 | Hosting y exposición (15 %) | URL pública, reproducible | `Dockerfile`, `railway.json`, `ecosystem.config.js` (PM2), `deploy/` (Nginx, systemd), instalador SQL para phpMyAdmin |
 
 ## Puntos fuertes que hay que mencionar
 
 1. **Reglas de matrícula en un solo procedimiento** (`sp_registrar_matricula`):
+   - curso incluido en el plan de estudios de la carrera;
    - periodo abierto;
    - no repetir el curso en el periodo;
    - cupo, protegido con `SELECT … FOR UPDATE` para que dos matrículas simultáneas no ocupen la última vacante;
@@ -66,10 +67,10 @@ Este documento es la fuente del material de exposición. El agente `.claude/agen
 
 ## Cifras verificadas (diciembre de 2026)
 
-- 12 tablas de negocio (más `schema_migrations`), 4 vistas, 74 procedimientos almacenados, 10 restricciones `CHECK`, 16 claves foráneas.
-- 64 rutas REST en `/api` y 4 políticas de rol.
-- 8 módulos en la interfaz, además de panel, registro de notas y reportes.
-- Demo: 8 docentes, 25 estudiantes, 10 cursos (4 con prerrequisito), 3 periodos y 16 secciones.
+- 15 tablas de negocio (más `schema_migrations`), 8 vistas, 94 procedimientos almacenados, 12 restricciones `CHECK` y 21 claves foráneas.
+- 81 rutas REST en `/api` y 4 políticas de rol.
+- Diez módulos en la interfaz, además del plan de estudios, el panel, el registro de notas y los reportes.
+- Demo en una base nueva con 6 facultades, 13 carreras, 95 docentes, 2.545 estudiantes, 157 cursos, 3 periodos y 616 secciones.
 
 ## Riesgos y respuestas
 

@@ -10,6 +10,7 @@ const migrations = [
   { version: '001_initial_schema', files: ['gestion_academica.sql', 'procedimientos.sql'] },
   { version: '002_busqueda', files: ['002_busqueda.sql'] },
   { version: '003_enterprise', files: ['003_enterprise_esquema.sql', '003_enterprise_procedimientos.sql'] },
+  { version: '004_facultades', files: ['004_facultades_esquema.sql', '004_facultades_procedimientos.sql'] },
 ];
 
 // Crea la primera cuenta de administrador si se definen ADMIN_USER y ADMIN_PASSWORD

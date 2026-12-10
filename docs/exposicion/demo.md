@@ -8,7 +8,7 @@
    - **A:** la aplicación en una ventana normal.
    - **B:** la aplicación en una ventana privada, para el segundo rol.
    - **C:** phpMyAdmin (`http://127.0.0.1:8081`).
-   - **D:** VS Code con `database/003_enterprise_procedimientos.sql` abierto.
+   - **D:** VS Code con `database/004_facultades_procedimientos.sql` abierto.
 4. En la pestaña A, abre las herramientas de desarrollo (F12 → Red) para mostrar el JSON.
 5. Si ensayaste antes, revisa en **Matrículas** que *Nadia Quispe* no esté matriculada en PRO-101 A. Si lo está, retira o elimina esa matrícula.
 
@@ -36,6 +36,7 @@
 | 11 | Pestaña B: cierra sesión e ingresa como estudiante `92345001` | «Mi avance»: promedio, cursos e historial. Botón **Boleta imprimible** | Solo ve sus datos; con el id de otro estudiante en la URL de la API recibe 403 |
 | 12 | Pestaña A: cierra sesión e ingresa como `admin` → **Auditoría** | Aparece `CERRAR_ACTA` con el usuario docente y la hora | Toda escritura queda registrada por `sp_auditar` |
 | 13 | Pestaña C: phpMyAdmin → `gestion_academica` → **Rutinas** → `sp_registrar_matricula` | Se ve el código con las reglas. En **SQL**: `SELECT * FROM vw_secciones_detalle;` | Los procedimientos y las vistas existen en MySQL, no solo en el código |
+| 14 | **Carreras → Enfermería → Plan de estudios**. Identifica una unidad exclusiva de Enfermería. En **Matrículas**, elige un alumno de Computación e Informática y una sección abierta de esa unidad. | La API devuelve `CURSO_FUERA_DEL_PLAN`. | La carrera del alumno determina las unidades habilitadas. |
 
 > El cierre de acta del paso 10 modifica los datos de demostración. Después de la exposición, el administrador puede usar **Reabrir acta** en *Programación web A*.
 

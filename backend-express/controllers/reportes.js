@@ -11,16 +11,21 @@ function readId(value) {
   return ID.test(value) && id <= 4294967295 ? id : null;
 }
 // periodo_id opcional: 0 significa «periodo vigente».
-const readPeriod = (req) => (req.query.periodo_id === undefined ? 0 : readId(req.query.periodo_id) ?? (req.query.periodo_id === '0' ? 0 : null));
+const readFilter = (req, key) => {
+  const value = req.query[key];
+  return value === undefined || value === '0' ? 0 : typeof value === 'string' ? readId(value) : null;
+};
+const readPeriod = (req) => readFilter(req, 'periodo_id');
+const readAcademic = (req) => [readPeriod(req), readFilter(req, 'facultad_id'), readFilter(req, 'carrera_id')];
 
 async function health(_req, res) {
   res.json({ estado: 'ok' });
 }
 
 async function summary(req, res) {
-  const periodo = readPeriod(req);
-  if (periodo === null) return invalid(res);
-  return res.json({ datos: { tipo: 'institucional', ...await reports.summary(periodo) } });
+  const filters = readAcademic(req);
+  if (filters.includes(null)) return invalid(res);
+  return res.json({ datos: { tipo: 'institucional', ...await reports.summary(...filters) } });
 }
 
 async function teacher(req, res) {
@@ -48,9 +53,9 @@ async function history(req, res) {
 }
 
 async function ranking(req, res) {
-  const periodo = readPeriod(req);
-  if (periodo === null) return invalid(res);
-  return res.json({ datos: await reports.ranking(periodo) });
+  const filters = readAcademic(req);
+  if (filters.includes(null)) return invalid(res);
+  return res.json({ datos: await reports.ranking(...filters) });
 }
 
 async function record(req, res) {

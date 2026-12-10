@@ -57,16 +57,17 @@ const routes = {
 };
 
 // CRUD completo: GET lista, GET por id, POST, PUT y DELETE.
-for (const name of ['estudiantes', 'docentes', 'cursos', 'periodos', 'secciones', 'notas', 'usuarios']) {
-  routes[`GET /api/${name}`] = { action: `${name}/list` };
-  routes[`GET /api/${name}/:id`] = { action: `${name}/get` };
-  routes[`POST /api/${name}`] = { action: `${name}/create` };
-  routes[`PUT /api/${name}/:id`] = { action: `${name}/update` };
-  routes[`DELETE /api/${name}/:id`] = { action: `${name}/remove` };
+for (const name of ['facultades', 'carreras', 'plan-estudios', 'estudiantes', 'docentes', 'cursos', 'periodos', 'secciones', 'notas', 'usuarios']) {
+  const controller = name === 'plan-estudios' ? 'planestudios' : name;
+  routes[`GET /api/${name}`] = { action: `${controller}/list` };
+  routes[`GET /api/${name}/:id`] = { action: `${controller}/get` };
+  routes[`POST /api/${name}`] = { action: `${controller}/create` };
+  routes[`PUT /api/${name}/:id`] = { action: `${controller}/update` };
+  routes[`DELETE /api/${name}/:id`] = { action: `${controller}/remove` };
 }
 
 // Listas cortas para los selectores de los formularios.
-for (const name of ['estudiantes', 'docentes', 'cursos', 'periodos', 'secciones']) {
+for (const name of ['facultades', 'carreras', 'estudiantes', 'docentes', 'cursos', 'periodos', 'secciones']) {
   routes[`GET /api/opciones/${name}`] = { action: `${name}/options` };
 }
 

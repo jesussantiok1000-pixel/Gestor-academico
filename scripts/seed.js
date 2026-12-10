@@ -4,6 +4,7 @@ const path = require('node:path');
 const mysql = require('mysql2/promise');
 const { connectionOptions } = require('../database/client');
 const { parseSql } = require('./migrate');
+const { buildUniversitySeed } = require('./datos-universidad');
 
 async function seed() {
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
@@ -13,7 +14,7 @@ async function seed() {
   const connection = await mysql.createConnection(connectionOptions());
   try {
     await connection.beginTransaction();
-    for (const statement of parseSql(sql)) await connection.query(statement);
+    for (const statement of parseSql(`${sql}\n${buildUniversitySeed()}`)) await connection.query(statement);
     await connection.commit();
   } catch (error) {
     await connection.rollback();
@@ -23,6 +24,7 @@ async function seed() {
   }
   console.info('Datos ficticios disponibles. Usuarios de prueba: admin / Admin#2026, secretaria / Secretaria#2026,');
   console.info('docentes y estudiantes con su DNI y las claves Docente#2026 y Alumno#2026.');
+  console.info('El conjunto universitario incluye facultades, carreras, planes, secciones, matrículas y notas.');
 }
 
 seed().catch((error) => {

@@ -50,6 +50,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   top: 0;
   align-self: start;
   height: 100vh;
+  overflow-y: auto;
   background: var(--sidebar);
   color: #f0f5ff;
   padding: 31px 18px;

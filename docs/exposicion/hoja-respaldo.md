@@ -34,7 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-phpmyadmin.ps1
 **SQL para phpMyAdmin**
 
 ```sql
-SHOW PROCEDURE STATUS WHERE Db = DATABASE();        -- 74 procedimientos
+SHOW PROCEDURE STATUS WHERE Db = DATABASE();        -- 94 procedimientos
 SELECT * FROM vw_secciones_detalle;                 -- horario, matriculados, vacantes
 CALL sp_boleta_estudiante(1, 0);                    -- boleta del periodo vigente
 SELECT * FROM auditoria ORDER BY id DESC LIMIT 10;  -- últimos cambios
@@ -52,7 +52,8 @@ SELECT * FROM auditoria ORDER BY id DESC LIMIT 10;  -- últimos cambios
 | Reportes Express | `backend-express/routes/reportes.js` |
 
 **Cifras**
-- 12 tablas, 4 vistas, 74 procedimientos.
-- 64 rutas `/api`.
-- 8 módulos CRUD y 4 roles.
+- 15 tablas de negocio, 8 vistas y 94 procedimientos.
+- 81 rutas `/api`.
+- 10 módulos y 4 roles.
+- 6 facultades y 13 carreras en la base de demostración.
 - Errores: 400 datos inválidos · 401 sin sesión · 403 sin permiso · 409 regla de negocio.

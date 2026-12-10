@@ -3,10 +3,10 @@ import { api } from './api.js';
 import { hasUnsavedGrades, showGrades } from './calificaciones.js';
 import { showDashboard } from './dashboard.js';
 import { openForm } from './editor.js';
-import { modules, navigation, views } from './modulos.js';
+import { curriculumModule, modules, navigation, views } from './modulos.js';
 import { showRecords } from './registros.js';
 import { showReports } from './reportes.js';
-import { $, escape, icon, notify } from './vista.js';
+import { $, escape, icon, loadingError, notify } from './vista.js';
 
 const main = $('#contenido');
 const menu = $('#menu');
@@ -57,6 +57,15 @@ $('#change-password').addEventListener('click', () => openForm({
 
 let route;
 let lastHash = location.hash;
+async function showCurriculum(id, signal) {
+  main.innerHTML = '<p role="status">Cargando plan de estudios…</p>';
+  try {
+    const { datos } = await api(`/carreras/${id}`, { signal });
+    if (!signal.aborted) showRecords(main, 'plan-estudios', curriculumModule(datos), user, signal);
+  } catch (error) {
+    if (!signal.aborted) loadingError(main, error.message, () => showCurriculum(id, signal));
+  }
+}
 function render(focus = false) {
   lastHash = location.hash;
   const [hash, param] = location.hash.slice(1).split('/');
@@ -73,7 +82,8 @@ function render(focus = false) {
   }
   mobileMenu(false);
 
-  if (Object.hasOwn(modules, key)) showRecords(main, key, modules[key], user, route.signal);
+  if (key === 'carreras' && /^[1-9]\d{0,9}$/.test(param || '')) showCurriculum(param, route.signal);
+  else if (Object.hasOwn(modules, key)) showRecords(main, key, modules[key], user, route.signal);
   else if (item === views.notas) showGrades(main, user, route.signal, /^\d+$/.test(param || '') ? param : '');
   else if (item === views.reportes) showReports(main, user, route.signal);
   else showDashboard(main, user, route.signal);

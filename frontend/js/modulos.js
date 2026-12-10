@@ -17,12 +17,57 @@ const fullName = ({ nombres, apellidos }) => `${nombres} ${apellidos}`;
 const personColumns = [['DNI', 'dni'], ['Nombre completo', fullName], ['Correo electrónico', 'correo']];
 const dias = [[1, 'Lunes'], [2, 'Martes'], [3, 'Miércoles'], [4, 'Jueves'], [5, 'Viernes'], [6, 'Sábado']];
 const roles = [[1, 'Administrador'], [2, 'Secretaría académica'], [3, 'Docente'], [4, 'Estudiante']];
+const catalogCode = { name: 'codigo', label: 'Código', min: 2, max: 16, upper: true, pattern: 'codigo', patternMessage: 'Usa letras, números o guiones entre grupos.' };
+const facultyFilter = { name: 'facultad_id', label: 'Facultad', options: 'facultades' };
+const degreeFilter = { name: 'carrera_id', label: 'Carrera', options: 'carreras' };
+const planLink = (record) => `#carreras/${record.id}`;
+
+export function curriculumModule(career) {
+  return {
+    title: 'Plan de estudios', singular: 'unidad didáctica', roles: GESTION,
+    description: `${career.nombre} · ${career.ciclos} ciclos`,
+    back: { href: '#carreras', label: 'Volver a Carreras' },
+    search: 'Código o nombre de la unidad', fixedFilters: { carrera_id: career.id },
+    fields: [
+      { name: 'carrera_id', label: 'Carrera', choices: [[career.id, career.nombre]], numeric: true, default: career.id, wide: true },
+      { name: 'curso_id', label: 'Unidad didáctica', options: 'cursos', wide: true },
+      { name: 'ciclo', label: 'Ciclo', type: 'number', min: 1, max: career.ciclos, step: 1 },
+      { name: 'tipo', label: 'Tipo', choices: [['OBLIGATORIO', 'Obligatoria'], ['ELECTIVO', 'Electiva']], default: 'OBLIGATORIO' },
+    ],
+    columns: [['Ciclo', 'ciclo'], ['Código', 'curso_codigo'], ['Unidad didáctica', 'curso'], ['Créditos', 'creditos'], ['Tipo', 'tipo']],
+    label: (record) => record.curso,
+  };
+}
 
 export const modules = {
+  facultades: {
+    title: 'Facultades', singular: 'facultad', icon: 'building', roles: GESTION,
+    description: 'Organiza las facultades que ofrecen carreras y unidades didácticas.',
+    search: 'Código, facultad o decano',
+    fields: [catalogCode, { name: 'nombre', label: 'Nombre', min: 2, max: 120 }, { name: 'decano', label: 'Decano o decana', min: 2, max: 120, optional: true }],
+    columns: [['Código', 'codigo'], ['Facultad', 'nombre'], ['Decano o decana', 'decano']],
+    label: (record) => record.nombre,
+  },
+  carreras: {
+    title: 'Carreras', singular: 'carrera', icon: 'mortarboard', roles: GESTION,
+    description: 'Administra las carreras y organiza sus unidades por ciclo.',
+    search: 'Código, carrera o facultad', filters: [facultyFilter],
+    fields: [
+      catalogCode, { name: 'nombre', label: 'Nombre', min: 2, max: 120 },
+      { name: 'facultad_id', label: 'Facultad', options: 'facultades' },
+      { name: 'ciclos', label: 'Duración en ciclos', type: 'number', min: 1, max: 16, step: 1, default: 10 },
+    ],
+    columns: [['Código', 'codigo'], ['Carrera', 'nombre'], ['Facultad', 'facultad'], ['Ciclos', 'ciclos']],
+    rowActions: [{ icon: 'list-ul', label: 'Plan de estudios', href: planLink }],
+    detailLink: { href: planLink, label: 'Abrir plan de estudios' },
+    label: (record) => record.nombre,
+  },
   estudiantes: {
     title: 'Estudiantes', singular: 'estudiante', icon: 'people', roles: GESTION,
     description: 'Registro de estudiantes. Busca por DNI, nombres o apellidos.',
-    search: 'DNI, nombres o apellidos', fields: person, columns: personColumns, label: fullName,
+    search: 'DNI, nombre o carrera', filters: [facultyFilter, degreeFilter],
+    fields: [...person, { name: 'carrera_id', label: 'Carrera', options: 'carreras', wide: true }],
+    columns: [...personColumns, ['Carrera', 'carrera'], ['Facultad', 'facultad']], label: fullName,
   },
   docentes: {
     title: 'Docentes', singular: 'docente', icon: 'person-video3', roles: GESTION,
@@ -34,15 +79,16 @@ export const modules = {
   cursos: {
     title: 'Cursos', singular: 'curso', icon: 'journals', roles: GESTION,
     description: 'Plan de estudios: créditos, coordinador y prerrequisitos.',
-    search: 'Código, curso o docente',
+    search: 'Código, curso, especialidad o docente', filters: [facultyFilter, degreeFilter],
     fields: [
       { name: 'codigo', label: 'Código', min: 2, max: 16, upper: true, pattern: 'codigo', patternMessage: 'Usa letras o números, con guiones entre grupos (ej. BDA-102).' },
       { name: 'nombre', label: 'Nombre del curso', min: 2, max: 100 },
       { name: 'creditos', label: 'Créditos', type: 'number', min: 1, max: 12, step: 1 },
       { name: 'docente_id', label: 'Docente coordinador', options: 'docentes' },
+      { name: 'facultad_id', label: 'Facultad que dicta el curso', options: 'facultades' },
       { name: 'prerrequisito_id', label: 'Prerrequisito', options: 'cursos', optional: true, emptyLabel: 'Sin prerrequisito', wide: true },
     ],
-    columns: [['Código', 'codigo'], ['Curso', 'nombre'], ['Créditos', 'creditos'], ['Coordinador', 'docente'], ['Prerrequisito', (r) => r.prerrequisito || '—']],
+    columns: [['Código', 'codigo'], ['Curso', 'nombre'], ['Facultad', 'facultad'], ['Especialidad', 'especialidad'], ['Créditos', 'creditos'], ['Coordinador', 'docente'], ['Prerrequisito', (r) => r.prerrequisito || '—']],
     label: (record) => record.nombre,
   },
   periodos: {
@@ -88,7 +134,7 @@ export const modules = {
   },
   matriculas: {
     title: 'Matrículas', singular: 'matrícula', icon: 'person-check', roles: GESTION, deleteRoles: ADMIN, editable: false,
-    description: 'Inscripción en secciones. El sistema valida cupo, cruces de horario, prerrequisitos y créditos.',
+    description: 'Inscripción en secciones del plan de la carrera, con validación de cupo, horarios, prerrequisitos y créditos.',
     search: 'DNI, estudiante, curso o estado',
     filters: [{ name: 'periodo_id', label: 'Periodo', options: 'periodos' }],
     fields: [
@@ -163,7 +209,7 @@ export const modules = {
     search: 'Usuario, acción o entidad',
     filters: [{
       name: 'entidad', label: 'Entidad',
-      choices: ['usuarios', 'estudiantes', 'docentes', 'cursos', 'periodos', 'secciones', 'matriculas', 'evaluaciones', 'notas'].map((v) => [v, v]),
+      choices: ['usuarios', 'facultades', 'carreras', 'plan_estudios', 'estudiantes', 'docentes', 'cursos', 'periodos', 'secciones', 'matriculas', 'evaluaciones', 'notas'].map((v) => [v, v]),
     }],
     columns: [
       ['Fecha', 'creado_en', 'datetime'], ['Usuario', (r) => r.usuario || 'sistema'], ['Acción', 'accion'],
@@ -183,6 +229,7 @@ export const views = {
 
 export const navigation = [
   ['dashboard', views.dashboard],
+  ['facultades', modules.facultades], ['carreras', modules.carreras],
   ['estudiantes', modules.estudiantes], ['docentes', modules.docentes], ['cursos', modules.cursos],
   ['periodos', modules.periodos], ['secciones', modules.secciones], ['matriculas', modules.matriculas],
   ['notas', views.notas], ['reportes', views.reportes],

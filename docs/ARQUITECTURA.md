@@ -13,7 +13,7 @@ flowchart LR
         S -->|"HTTP + JSON interno"| E
     end
     subgraph D["3 · Datos (database/)"]
-        M[("MySQL 8<br/>12 tablas · 4 vistas<br/>74 procedimientos")]
+        M[("MySQL 8<br/>15 tablas · 8 vistas<br/>94 procedimientos")]
     end
     UI -->|"HTTPS + JSON<br/>cookie de sesión HttpOnly"| S
     S -->|"CALL sp_… parametrizado"| M
@@ -42,7 +42,7 @@ sequenceDiagram
     F->>S: POST /api/matriculas {estudiante_id, seccion_id}
     S->>S: cargarSesion → política «gestion» → Zod
     S->>DB: CALL sp_registrar_matricula(actor, estudiante, seccion)
-    DB->>DB: Bloquea la sección (FOR UPDATE) y valida 6 reglas
+    DB->>DB: Bloquea la sección y valida el plan y las reglas de matrícula
     alt Regla incumplida
         DB-->>S: SIGNAL 45000 'SIN_VACANTES|La sección no tiene vacantes.'
         S-->>F: 409 {error:{codigo:'SIN_VACANTES', mensaje}}
@@ -65,6 +65,11 @@ erDiagram
     estudiantes |o--o| usuarios : "cuenta de"
     usuarios ||--o{ sesiones : abre
     usuarios ||--o{ auditoria : registra
+    facultades ||--o{ carreras : agrupa
+    facultades ||--o{ cursos : ofrece
+    carreras ||--o{ estudiantes : registra
+    carreras ||--o{ plan_estudios : define
+    cursos ||--o{ plan_estudios : integra
     docentes ||--o{ cursos : coordina
     cursos |o--o{ cursos : "prerrequisito de"
     cursos ||--o{ secciones : "se dicta en"
@@ -86,8 +91,10 @@ erDiagram
 
 | Tabla | Contenido | Restricciones destacadas |
 | --- | --- | --- |
+| `facultades`, `carreras` | Catálogos universitarios | Código único, facultad de la carrera y duración de 1 a 16 ciclos |
+| `plan_estudios` | Unidades de cada carrera | Un curso por carrera, ciclo dentro de su duración y tipo obligatorio o electivo |
 | `estudiantes`, `docentes` | Personas (DNI de 8 dígitos) | DNI y correo únicos (el formato de 8 dígitos lo validan el navegador y Zod) |
-| `cursos` | Plan de estudios | Código único, `CHECK` créditos 1–12, prerrequisito opcional sin ciclos |
+| `cursos` | Unidades didácticas | Facultad propietaria, especialidad, código único, créditos 1–12 y prerrequisito sin ciclos |
 | `periodos` | Semestres académicos | Estado `PLANIFICADO → ABIERTO → CERRADO`, tope de créditos |
 | `secciones` | Curso dictado en un periodo: docente, aula, día, horario y cupo | Sección única por curso y periodo, `hora_fin > hora_inicio` |
 | `matriculas` | Estudiante inscrito en una sección | Estado `MATRICULADO / RETIRADO / APROBADO / DESAPROBADO`, promedio final |
@@ -102,7 +109,8 @@ erDiagram
 
 | Procedimiento | Regla |
 | --- | --- |
-| `sp_registrar_matricula` | Periodo abierto, acta abierta, no repetir el curso en el periodo, cupo disponible, prerrequisito **aprobado**, sin cruce de horario y sin superar el tope de créditos |
+| `sp_registrar_matricula` | Curso en el plan de la carrera, periodo y acta abiertos, cupo, matrícula única, prerrequisito aprobado, horario y créditos |
+| `sp_validar_docente_curso` | El docente de una sección comparte la especialidad del curso |
 | `sp_validar_horario_seccion` | Un docente o un aula no pueden tener dos secciones a la misma hora |
 | `sp_validar_prerrequisito` | Detecta ciclos con un CTE recursivo (A → B → A) |
 | `sp_registrar_evaluacion` / `sp_validar_pesos` | La suma de pesos de una sección no supera 100 % |

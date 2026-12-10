@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { formatCell } from './registros.js';
-import { $ } from './vista.js';
+import { $, escape } from './vista.js';
 
 const dialog = $('#details');
 const title = $('#details-title');
@@ -24,7 +24,8 @@ export async function openDetails(resource, module, id, loaded) {
     if (signal.aborted) return;
     content.innerHTML = `<dl class="record-details">${module.columns.map((column) => (
       `<div><dt>${column[0]}</dt><dd>${formatCell(datos, column)}</dd></div>`
-    )).join('')}</dl>`;
+    )).join('')}</dl>${module.detailLink ? `<a class="btn btn-primary mt-3" href="${escape(module.detailLink.href(datos))}">${escape(module.detailLink.label)}</a>` : ''}`;
+    $('a', content)?.addEventListener('click', () => dialog.close());
   } catch (error) {
     if (!signal.aborted) content.textContent = error.message;
   }

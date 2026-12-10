@@ -12,6 +12,7 @@ const twoDecimals = (value) => Math.abs(value * 100 - Math.round(value * 100)) <
 const grade = z.number().min(0).max(20).refine(twoDecimals);
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const password = z.string().min(10).max(72).regex(/[A-Za-zÁÉÍÓÚÑáéíóúñ]/).regex(/\d/);
+const catalogCode = text(2, 16).toUpperCase().regex(/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/);
 
 const person = {
   dni: z.string().trim().regex(/^\d{8}$/),
@@ -24,6 +25,7 @@ function model(table, entity, shape, options = {}) {
   const base = z.strictObject(shape);
   return {
     table,
+    path: options.path || table,
     entity,
     shape,
     schema: options.refine ? options.refine(base) : base,
@@ -34,7 +36,18 @@ function model(table, entity, shape, options = {}) {
 }
 
 const resources = {
-  estudiantes: model('estudiantes', 'estudiante', person, {
+  facultades: model('facultades', 'facultad', {
+    codigo: catalogCode, nombre: text(2, 120),
+    decano: text(2, 120).nullable().optional().transform((value) => value ?? null),
+  }),
+  carreras: model('carreras', 'carrera', {
+    codigo: catalogCode, nombre: text(2, 120), facultad_id: id, ciclos: z.number().int().min(1).max(16),
+  }, { filters: ['facultad_id'] }),
+  plan_estudios: model('plan_estudios', 'item_plan', {
+    carrera_id: id, curso_id: id, ciclo: z.number().int().min(1).max(16), tipo: z.enum(['OBLIGATORIO', 'ELECTIVO']),
+  }, { path: 'plan-estudios', filters: ['carrera_id'], messages: { duplicate: 'Este curso ya forma parte del plan de la carrera.' } }),
+  estudiantes: model('estudiantes', 'estudiante', { ...person, carrera_id: optionalId }, {
+    filters: ['facultad_id', 'carrera_id'],
     messages: { duplicate: 'Ya existe un estudiante con ese DNI o correo.' },
   }),
   docentes: model('docentes', 'docente', { ...person, especialidad: text(2, 100) }, {
@@ -46,7 +59,8 @@ const resources = {
     creditos: z.number().int().min(1).max(12),
     docente_id: id,
     prerrequisito_id: optionalId,
-  }, { messages: { duplicate: 'Ya existe un curso con ese código.' } }),
+    facultad_id: optionalId,
+  }, { filters: ['facultad_id', 'carrera_id'], messages: { duplicate: 'Ya existe un curso con ese código.' } }),
   periodos: model('periodos', 'periodo', {
     codigo: text(4, 10).toUpperCase().regex(/^\d{4}-[A-Z0-9]{1,5}$/),
     nombre: text(3, 60),
@@ -109,10 +123,13 @@ const listQuery = z.object({
   periodo_id: filterId,
   seccion_id: filterId,
   docente_id: filterId,
+  facultad_id: filterId,
+  carrera_id: filterId,
   entidad: z.string().regex(/^[a-z_]{0,30}$/).optional().default(''),
 });
 
 const periodoQuery = z.object({ periodo_id: filterId });
+const academicQuery = periodoQuery.extend({ facultad_id: filterId, carrera_id: filterId });
 const formatoQuery = z.object({
   periodo_id: filterId,
   formato: z.enum(['json', 'html', 'csv']).optional().default('json'),
@@ -143,6 +160,12 @@ const fieldMessages = {
   prerrequisito_id: 'Selecciona un curso válido o déjalo vacío.',
   estudiante_id: 'Selecciona un estudiante.',
   curso_id: 'Selecciona un curso.',
+  carrera_id: 'Selecciona una carrera.',
+  facultad_id: 'Selecciona una facultad.',
+  ciclos: 'Ingresa una duración de 1 a 16 ciclos.',
+  ciclo: 'Ingresa un ciclo de 1 a 16.',
+  tipo: 'Selecciona si la unidad es obligatoria o electiva.',
+  decano: 'Escribe entre 2 y 120 caracteres.',
   periodo_id: 'Selecciona un periodo.',
   seccion_id: 'Selecciona una sección.',
   matricula_id: 'Selecciona una matrícula.',
@@ -174,6 +197,6 @@ const fieldMessages = {
 };
 
 module.exports = {
-  cambioClave, fieldMessages, formatoQuery, idParam, listQuery, login, lote,
+  academicQuery, cambioClave, fieldMessages, formatoQuery, idParam, listQuery, login, lote,
   nuevaClave, nuevaCuenta, periodoQuery, resources,
 };

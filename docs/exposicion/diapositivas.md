@@ -41,6 +41,11 @@ Cada capa tiene una sola responsabilidad. El navegador nunca toca la base de dat
 
 ```mermaid
 erDiagram
+    facultades ||--o{ carreras : agrupa
+    facultades ||--o{ cursos : ofrece
+    carreras ||--o{ estudiantes : registra
+    carreras ||--o{ plan_estudios : define
+    cursos ||--o{ plan_estudios : integra
     periodos ||--o{ secciones : agrupa
     cursos ||--o{ secciones : "se dicta en"
     docentes ||--o{ secciones : dicta
@@ -52,7 +57,7 @@ erDiagram
     evaluaciones ||--o{ notas : califica
 ```
 
-12 tablas · 4 vistas · 10 `CHECK` · 16 claves foráneas
+15 tablas · 8 vistas · 12 `CHECK` · 21 claves foráneas
 
 ---
 
@@ -60,12 +65,13 @@ erDiagram
 
 `sp_registrar_matricula` valida, en una transacción:
 
-1. El periodo está abierto.
+1. El periodo y el acta están abiertos.
 2. No repite el curso en el periodo.
 3. Hay vacantes (con `SELECT … FOR UPDATE`).
 4. Aprobó el prerrequisito.
 5. No hay cruce de horario.
 6. No supera el tope de créditos.
+7. El curso pertenece al plan de estudios de la carrera.
 
 Si una regla falla, lanza `SIGNAL '45000'` con `'SIN_VACANTES|La sección no tiene vacantes.'`.
 
@@ -115,7 +121,7 @@ Solo el administrador puede reabrir un acta, y la acción queda en la auditoría
 | PUT | `/api/estudiantes/1` | 200 |
 | DELETE | `/api/estudiantes/1` | 204 · 409 si tiene matrículas |
 
-64 rutas en total. Sails es la puerta de entrada; Express genera la boleta, el acta (HTML y CSV) y los indicadores.
+81 rutas en total. Sails expone la API y Express genera la boleta, el acta en HTML o CSV y los indicadores.
 
 ---
 
@@ -153,7 +159,7 @@ URL: `https://<tu-app>.up.railway.app`
 ## 13 · Cierre
 
 Se pedían 4 CRUD; el sistema entrega:
-- **8 módulos**, 4 roles y 74 procedimientos;
+- **10 módulos**, 4 roles y 94 procedimientos, con planes editables por carrera;
 - reglas académicas reales;
 - reportes imprimibles y despliegue reproducible.
 

@@ -23,8 +23,9 @@ export function showRecords(main, key, module, user, signal) {
 
   main.innerHTML = `
     <div class="heading page-heading">
-      <div><h1>${module.title}</h1><p>${module.description}</p></div>
+      <div><h1>${escape(module.title)}</h1><p>${escape(module.description)}</p></div>
       <div class="page-actions">
+        ${module.back ? `<a class="btn btn-secondary" href="${escape(module.back.href)}">${escape(module.back.label)}</a>` : ''}
         ${canCreate ? `<button class="btn btn-primary" type="button" id="new-record">${icon('plus-lg')} Registrar ${module.singular}</button>` : ''}
       </div>
     </div>
@@ -84,7 +85,7 @@ export function showRecords(main, key, module, user, signal) {
     status.textContent = 'Cargando…';
     content.setAttribute('aria-busy', 'true');
     try {
-      const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '')), pagina: page });
+      const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '')), ...module.fixedFilters, pagina: page });
       const { datos, paginacion: { total, limite } } = await api(`/${key}?${query}`, { signal: active });
       if (active.aborted) return;
       const pages = Math.max(1, Math.ceil(total / limite));

@@ -10,6 +10,9 @@ module.exports.policies = {
   'estudiantes/*': 'gestion',
   'docentes/*': 'gestion',
   'cursos/*': 'gestion',
+  'facultades/*': 'gestion',
+  'carreras/*': 'gestion',
+  'planestudios/*': 'gestion',
 
   'periodos/*': 'soloAdmin',
   'periodos/list': 'autenticado',

@@ -70,16 +70,25 @@ async function run() {
   check('validación Zod, bloqueo de origen cruzado y tipo de contenido');
 
   // Catálogos
-  const e1 = await admin.create('/api/estudiantes', person(1));
+  const faculty = await admin.create('/api/facultades', { codigo: `F${tag}`, nombre: `Facultad de prueba ${tag}`, decano: null });
+  cleanup.push(`/api/facultades/${faculty.id}`);
+  const degree = await admin.create('/api/carreras', { codigo: `R${tag}`, nombre: `Carrera de prueba ${tag}`, facultad_id: faculty.id, ciclos: 8 });
+  cleanup.push(`/api/carreras/${degree.id}`);
+  assert.equal((await admin.request(`/api/carreras?facultad_id=${faculty.id}`, 200)).datos[0].id, degree.id);
+  assert.equal((await admin.request(`/api/opciones/carreras?facultad_id=${faculty.id}`, 200)).datos[0].id, degree.id);
+  const e1 = await admin.create('/api/estudiantes', person(1, { carrera_id: degree.id }));
   cleanup.push(`/api/estudiantes/${e1.id}`);
-  const e2 = await admin.create('/api/estudiantes', person(2));
+  const e2 = await admin.create('/api/estudiantes', person(2, { carrera_id: degree.id }));
   cleanup.push(`/api/estudiantes/${e2.id}`);
+  assert.equal((await admin.request(`/api/estudiantes?facultad_id=${faculty.id}&carrera_id=${degree.id}`, 200)).paginacion.total, 2);
   await rule(admin.request('/api/estudiantes', 409, 'POST', person(1)), 'DUPLICADO');
   const d1 = await admin.create('/api/docentes', person(3, { especialidad: 'Pruebas' }));
   cleanup.push(`/api/docentes/${d1.id}`);
   const d2 = await admin.create('/api/docentes', person(4, { especialidad: 'Pruebas' }));
   cleanup.push(`/api/docentes/${d2.id}`);
-  const course = (code, creditos, prerrequisito_id = null) => ({ codigo: `T${tag}-${code}`, nombre: `Curso ${code} ${tag}`, creditos, docente_id: d1.id, prerrequisito_id });
+  const incompatible = await admin.create('/api/docentes', person(5, { especialidad: 'Historia' }));
+  cleanup.push(`/api/docentes/${incompatible.id}`);
+  const course = (code, creditos, prerrequisito_id = null) => ({ codigo: `T${tag}-${code}`, nombre: `Curso ${code} ${tag}`, creditos, docente_id: d1.id, prerrequisito_id, facultad_id: faculty.id });
   const c1 = await admin.create('/api/cursos', course('A', 4));
   const c2 = await admin.create('/api/cursos', course('B', 4, c1.id));
   const c3 = await admin.create('/api/cursos', course('C', 1));
@@ -87,7 +96,20 @@ async function run() {
   cleanup.push(...[c1, c2, c3, c4].map((c) => `/api/cursos/${c.id}`));
   assert.equal(c2.prerrequisito, c1.nombre);
   await rule(admin.request(`/api/cursos/${c1.id}`, 400, 'PUT', course('A', 4, c2.id)), 'PRERREQUISITO_INVALIDO');
-  check('CRUD de estudiantes, docentes y cursos; duplicados y ciclo de prerrequisitos');
+  const plan = (curso_id, ciclo = 1) => ({ carrera_id: degree.id, curso_id, ciclo, tipo: 'OBLIGATORIO' });
+  await rule(admin.request('/api/plan-estudios', 409, 'POST', plan(c1.id, 9)), 'CICLO_FUERA_DEL_PLAN');
+  const curriculum = [];
+  for (const course of [c1, c2, c3]) {
+    const item = await admin.create('/api/plan-estudios', plan(course.id));
+    curriculum.push(item.id);
+    cleanup.push(`/api/plan-estudios/${item.id}`);
+  }
+  assert.equal((await admin.request(`/api/cursos?carrera_id=${degree.id}`, 200)).paginacion.total, 3);
+  assert.equal((await admin.request(`/api/plan-estudios?carrera_id=${degree.id}`, 200)).paginacion.total, 3);
+  const modified = (await admin.request(`/api/plan-estudios/${curriculum[1]}`, 200, 'PUT', { ...plan(c2.id, 2), tipo: 'ELECTIVO' })).datos;
+  assert.equal(modified.ciclo, 2);
+  await rule(admin.request('/api/plan-estudios', 409, 'POST', plan(c1.id, 2)), 'DUPLICADO');
+  check('catálogos universitarios, filtros académicos, planes, duplicados y prerrequisitos');
 
   const periodo = await admin.create('/api/periodos', {
     codigo: `9${tag.slice(0, 3)}-T${tag.slice(3, 7)}`, nombre: `Periodo de prueba ${tag}`,
@@ -101,6 +123,7 @@ async function run() {
   const section = (curso, codigo, docente, dia, inicio, fin, cupo, aula = `${curso.codigo}-${codigo}`) => ({
     curso_id: curso.id, periodo_id: periodo.id, codigo, docente_id: docente.id, aula, dia, hora_inicio: inicio, hora_fin: fin, cupo,
   });
+  await rule(admin.request('/api/secciones', 409, 'POST', section(c1, 'X', incompatible, 1, '08:00', '10:00', 5)), 'ESPECIALIDAD_INCOMPATIBLE');
   const s1 = await admin.create('/api/secciones', section(c1, 'A', d1, 1, '08:00', '10:00', 1));
   const s2 = await admin.create('/api/secciones', section(c1, 'B', d2, 3, '08:00', '10:00', 5));
   const s3 = await admin.create('/api/secciones', section(c2, 'A', d1, 2, '08:00', '10:00', 5));
@@ -119,8 +142,12 @@ async function run() {
   await rule(admin.request('/api/matriculas', 409, 'POST', { estudiante_id: e1.id, seccion_id: s2.id }), 'YA_MATRICULADO');
   await rule(admin.request('/api/matriculas', 409, 'POST', { estudiante_id: e1.id, seccion_id: s3.id }), 'PRERREQUISITO_PENDIENTE');
   await rule(admin.request('/api/matriculas', 409, 'POST', { estudiante_id: e1.id, seccion_id: s5.id }), 'CRUCE_HORARIO');
+  await rule(admin.request('/api/matriculas', 409, 'POST', { estudiante_id: e1.id, seccion_id: s6.id }), 'CURSO_FUERA_DEL_PLAN');
+  await rule(admin.request(`/api/plan-estudios/${curriculum[0]}`, 409, 'DELETE'), 'CURSO_DEL_PLAN_EN_USO');
+  const added = await admin.create('/api/plan-estudios', plan(c4.id));
+  cleanup.splice(cleanup.indexOf(`/api/plan-estudios/${curriculum[0]}`), 0, `/api/plan-estudios/${added.id}`);
   await rule(admin.request('/api/matriculas', 409, 'POST', { estudiante_id: e1.id, seccion_id: s6.id }), 'LIMITE_CREDITOS');
-  check('matrícula: vacantes, curso repetido, prerrequisito, cruce de horario y tope de créditos');
+  check('matrícula: plan de estudios, vacantes, curso repetido, prerrequisito, horario y créditos');
 
   // Cuentas por rol
   const teacherAccount = await admin.create('/api/usuarios', {
@@ -139,6 +166,8 @@ async function run() {
   await teacher.login(`doc${tag}`, `Docente${tag}x`);
   await teacher.request('/api/usuarios', 403);
   await teacher.request('/api/estudiantes', 403);
+  await teacher.request('/api/facultades', 403);
+  await teacher.request('/api/plan-estudios', 403);
   await teacher.request(`/api/secciones/${s2.id}/registro`, 403);
   const own = await teacher.request(`/api/secciones?periodo_id=${periodo.id}`, 200);
   assert.ok(own.datos.every((s) => s.docente_id === d1.id));
@@ -197,6 +226,8 @@ async function run() {
   assert.match(await admin.request(`/api/secciones/${s1.id}/acta?formato=csv`, 200), new RegExp(e1.dni));
   assert.equal((await admin.request(`/api/dashboard?periodo_id=${periodo.id}`, 200)).datos.aprobados, 1);
   assert.equal((await admin.request(`/api/reportes/ranking?periodo_id=${periodo.id}`, 200)).datos.ranking[0].estudiante_id, e1.id);
+  assert.equal((await admin.request(`/api/reportes/ranking?periodo_id=${periodo.id}&carrera_id=${degree.id}`, 200)).datos.ranking[0].carrera, degree.nombre);
+  assert.equal((await admin.request(`/api/dashboard?periodo_id=${periodo.id}&facultad_id=${faculty.id}&carrera_id=${degree.id}`, 200)).datos.estudiantes, 2);
   assert.equal((await teacher.request(`/api/dashboard?periodo_id=${periodo.id}`, 200)).datos.tipo, 'docente');
   const audit = (await admin.request(`/api/auditoria?entidad=secciones&q=CERRAR_ACTA&limite=50`, 200)).datos;
   assert.ok(audit.some((item) => item.entidad_id === s1.id && item.usuario === `doc${tag}`));

@@ -9,10 +9,10 @@ async function period(id) {
   return periodo || null;
 }
 
-async function summary(periodId) {
+async function summary(periodId, facultyId = 0, degreeId = 0) {
   const periodo = await period(periodId);
   if (!periodo) return { periodo: null };
-  const [[totales], ocupacion] = await db.call('sp_resumen_academico', [periodo.id]);
+  const [[totales], ocupacion] = await db.call('sp_resumen_academico', [periodo.id, facultyId, degreeId]);
   const { en_riesgo, suficiente, bueno, destacado, ...rest } = totales;
   return { periodo, ...rest, distribucion: [en_riesgo, suficiente, bueno, destacado], ocupacion };
 }
@@ -78,10 +78,10 @@ async function history(estudianteId) {
   };
 }
 
-async function ranking(periodId) {
+async function ranking(periodId, facultyId = 0, degreeId = 0) {
   const periodo = await period(periodId);
   if (!periodo) return { periodo: null, ranking: [] };
-  const [rows] = await db.call('sp_ranking_periodo', [periodo.id, 10]);
+  const [rows] = await db.call('sp_ranking_periodo', [periodo.id, 10, facultyId, degreeId]);
   return { periodo, ranking: rows };
 }
 

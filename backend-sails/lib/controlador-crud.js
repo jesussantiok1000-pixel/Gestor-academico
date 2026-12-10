@@ -35,7 +35,7 @@ function crud(model, hooks = {}) {
       const data = parse(model.schema, req.body);
       await hooks.beforeWrite?.(req, data);
       const record = await records.save(model, data, { actor: req.usuario.id });
-      res.location(`/api/${model.table}/${record.id}`).status(201).json({ datos: record });
+      res.location(`/api/${model.path}/${record.id}`).status(201).json({ datos: record });
     }),
     update: handle(model, async (req, res) => {
       const id = readId(req);

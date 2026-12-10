@@ -1,5 +1,6 @@
 // Panel de control según el rol: institucional (administración), docente o estudiante.
 import { api } from './api.js';
+import { academicFilters, bindAcademicFilters } from './filtros-academicos.js';
 import { $, badge, escape, fillOptions, formatNumber, grade, icon, loadingError } from './vista.js';
 
 const gradingBands = [['En riesgo', '0 a 10,99'], ['Suficiente', '11 a 13,99'], ['Bueno', '14 a 16,99'], ['Destacado', '17 a 20']];
@@ -115,40 +116,47 @@ function student(d, history) {
 export function showDashboard(main, user, signal) {
   const titles = { DOCENTE: ['Mis secciones', 'Avance del registro de notas de tus secciones.'], ESTUDIANTE: ['Mi avance', 'Tus cursos, notas e historial académico.'] };
   const [title, caption] = titles[user.rol] || ['Panel de control', 'Indicadores académicos del periodo.'];
+  const institutionalView = !Object.hasOwn(titles, user.rol);
   main.innerHTML = `
     <div class="heading page-heading">
       <div><h1>${title}</h1><p>${caption}</p></div>
       <div class="page-actions">
         <label class="visually-hidden" for="dashboard-period">Periodo</label>
         <select class="form-select" id="dashboard-period"><option value="">Periodo vigente</option></select>
+        ${institutionalView ? academicFilters('dashboard') : ''}
       </div>
     </div>
     <div id="dashboard-data" aria-busy="true"><p role="status">Cargando indicadores…</p></div>`;
   const container = $('#dashboard-data', main);
   const period = $('#dashboard-period', main);
+  const scope = bindAcademicFilters(main, 'dashboard', signal, load);
+  let request;
   api('/opciones/periodos', { signal }).then(({ datos }) => fillOptions(period, datos, 'Periodo vigente')).catch(() => {});
   period.addEventListener('change', load);
 
   async function load() {
+    request?.abort();
+    request = new AbortController();
+    const active = AbortSignal.any([signal, request.signal]);
     container.setAttribute('aria-busy', 'true');
     try {
-      const query = period.value ? `?periodo_id=${period.value}` : '';
-      const { datos } = await api(`/dashboard${query}`, { signal });
-      if (signal.aborted) return;
+      const query = new URLSearchParams({ periodo_id: period.value || '0', ...scope() });
+      const { datos } = await api(`/dashboard?${query}`, { signal: active });
+      if (active.aborted) return;
       if (!datos.periodo && datos.tipo !== 'estudiante') {
         container.innerHTML = '<p class="empty">Registra un periodo académico para ver indicadores.</p>';
         return;
       }
       if (datos.tipo === 'docente') container.innerHTML = teacher(datos);
       else if (datos.tipo === 'estudiante') {
-        const history = (await api(`/estudiantes/${datos.estudiante.id}/historial`, { signal })).datos;
-        if (signal.aborted) return;
+        const history = (await api(`/estudiantes/${datos.estudiante.id}/historial`, { signal: active })).datos;
+        if (active.aborted) return;
         container.innerHTML = student(datos, history);
       } else container.innerHTML = institutional(datos);
     } catch (error) {
-      if (!signal.aborted) loadingError(container, error.message, load);
+      if (!active.aborted) loadingError(container, error.message, load);
     } finally {
-      if (!signal.aborted) container.setAttribute('aria-busy', 'false');
+      if (!active.aborted) container.setAttribute('aria-busy', 'false');
     }
   }
   load();

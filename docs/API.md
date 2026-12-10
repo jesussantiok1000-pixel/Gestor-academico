@@ -3,7 +3,7 @@
 - **Base:** `/api`.
 - **Formato:** JSON en ambos sentidos. Para crear o actualizar envía `Content-Type: application/json`.
 - **Autenticación:** cookie de sesión `HttpOnly`, obtenida con `POST /api/auth/login`.
-- **Rutas:** 64 en `/api` más `/salud`, definidas en `backend-sails/config/routes.js` y protegidas por `backend-sails/config/policies.js`.
+- **Rutas:** definidas en `backend-sails/config/routes.js` y protegidas por `backend-sails/config/policies.js`.
 
 ## Convenciones
 
@@ -20,7 +20,7 @@
 | Regla de negocio incumplida | `409 { error: { codigo: 'SIN_VACANTES', mensaje: 'La sección no tiene vacantes.' } }` |
 | Demasiados intentos de acceso | `429` · cuenta bloqueada: `423` |
 
-Parámetros de lista: `q` (búsqueda), `pagina` (≥ 1), `limite` (1–50) y, según el recurso, `periodo_id`, `seccion_id` o `docente_id`.
+Los listados aceptan `q`, `pagina`, `limite` y filtros según el recurso. Estudiantes y Cursos aceptan `facultad_id` y `carrera_id`. Carreras acepta `facultad_id` y Plan de Estudios acepta `carrera_id`.
 
 **Tipos de datos:**
 - Los identificadores, créditos y notas se envían como números.
@@ -40,19 +40,22 @@ Parámetros de lista: `q` (búsqueda), `pagina` (≥ 1), `limite` (1–50) y, se
 
 ## CRUD estándar
 
-Siete recursos tienen las cinco operaciones `GET /api/{recurso}`, `GET /api/{recurso}/:id`, `POST`, `PUT /:id` y `DELETE /:id`.
+Los siguientes recursos tienen las cinco operaciones `GET /api/{recurso}`, `GET /api/{recurso}/:id`, `POST`, `PUT /:id` y `DELETE /:id`.
 
 | Recurso | Acceso | Cuerpo de `POST` y `PUT` |
 | --- | --- | --- |
-| `estudiantes` | ADMIN, SECRETARIA | `dni, nombres, apellidos, correo` |
+| `facultades` | ADMIN, SECRETARIA | `codigo, nombre, decano` (opcional) |
+| `carreras` | ADMIN, SECRETARIA | `codigo, nombre, facultad_id, ciclos` |
+| `plan-estudios` | ADMIN, SECRETARIA | `carrera_id, curso_id, ciclo, tipo` (`OBLIGATORIO` o `ELECTIVO`) |
+| `estudiantes` | ADMIN, SECRETARIA | `dni, nombres, apellidos, correo, carrera_id` |
 | `docentes` | ADMIN, SECRETARIA | `dni, nombres, apellidos, correo, especialidad` |
-| `cursos` | ADMIN, SECRETARIA | `codigo, nombre, creditos, docente_id, prerrequisito_id \| null` |
+| `cursos` | ADMIN, SECRETARIA | `codigo, nombre, creditos, docente_id, facultad_id, prerrequisito_id \| null` |
 | `periodos` | escritura ADMIN · lectura todos | `codigo, nombre, fecha_inicio, fecha_fin, estado, max_creditos` |
 | `secciones` | escritura ADMIN, SECRETARIA · lectura también DOCENTE (solo las suyas) | `curso_id, periodo_id, codigo, docente_id, aula, dia (1–6), hora_inicio, hora_fin, cupo` |
 | `notas` | ADMIN, DOCENTE (sus secciones) · SECRETARIA lectura | `matricula_id, evaluacion_id, calificacion` |
 | `usuarios` | ADMIN | `usuario, nombre, correo, rol_id, docente_id, estudiante_id, activo` (+ `clave` al crear) |
 
-Listas cortas para los selectores: `GET /api/opciones/{estudiantes|docentes|cursos|periodos|secciones}`. Secciones acepta `?matricula=1` para mostrar solo las que admiten matrícula.
+Los selectores consultan `GET /api/opciones/{facultades|carreras|estudiantes|docentes|cursos|periodos|secciones}`. Carreras acepta `?facultad_id=...` y Secciones acepta `?matricula=1`.
 
 ## Flujo académico
 
@@ -60,7 +63,7 @@ Listas cortas para los selectores: `GET /api/opciones/{estudiantes|docentes|curs
 | --- | --- | --- |
 | `GET /api/matriculas` | ADMIN, SECRETARIA | Lista con filtros `periodo_id`, `seccion_id` |
 | `GET /api/matriculas/:id` | ADMIN, SECRETARIA | Detalle con estado y promedio final |
-| `POST /api/matriculas` | ADMIN, SECRETARIA | `{ estudiante_id, seccion_id }` · valida las 6 reglas de matrícula |
+| `POST /api/matriculas` | ADMIN, SECRETARIA | `{ estudiante_id, seccion_id }` · comprueba plan, periodo, acta, vacantes, duplicados, prerrequisitos, horarios y créditos |
 | `POST /api/matriculas/:id/retiro` | ADMIN, SECRETARIA | Retira al estudiante y libera la vacante |
 | `DELETE /api/matriculas/:id` | ADMIN | Elimina una matrícula registrada por error |
 | `GET /api/secciones/:id/registro` | ADMIN, SECRETARIA, docente de la sección | Registro auxiliar: evaluaciones, estudiantes, notas y permisos |
@@ -82,6 +85,8 @@ Listas cortas para los selectores: `GET /api/opciones/{estudiantes|docentes|curs
 | `GET /api/auditoria?entidad=&q=` | ADMIN | Bitácora de cambios |
 | `PUT /api/usuarios/:id/clave` | ADMIN | `{ clave }` · restablece la contraseña de una cuenta |
 
+Los reportes institucionales `/api/dashboard` y `/api/reportes/ranking` aceptan también `facultad_id` y `carrera_id`. El ranking filtra por la carrera y facultad del estudiante. En el panel, el filtro académico se aplica a la matrícula del estudiante y a las secciones de los cursos que forman parte de la oferta.
+
 Sails consulta a Express por HTTP interno con un token Bearer. Express no es accesible desde fuera:
 
 | Ruta interna de Express | Uso |
@@ -98,6 +103,10 @@ Sails consulta a Express por HTTP interno con un token Bearer. Express no es acc
 
 | Código | Significado |
 | --- | --- |
+| `CURSO_FUERA_DEL_PLAN` | La unidad no pertenece a la carrera del estudiante |
+| `CICLO_FUERA_DEL_PLAN` | El ciclo propuesto supera la duración de la carrera |
+| `ESPECIALIDAD_INCOMPATIBLE` | La especialidad docente y la unidad deben coincidir |
+| `CURSO_DEL_PLAN_EN_USO` | Hay matrículas activas que dependen de la unidad del plan |
 | `SIN_VACANTES` | La sección llegó a su cupo |
 | `YA_MATRICULADO` | El estudiante ya lleva ese curso en el periodo |
 | `PRERREQUISITO_PENDIENTE` | No aprobó el curso prerrequisito |

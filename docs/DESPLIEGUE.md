@@ -55,9 +55,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-phpmyadmin.ps1
 ```
 
 Abre `http://127.0.0.1:8081` e ingresa con `DB_USER` y `DB_PASSWORD`. Qué conviene mirar:
-- **Estructura:** 12 tablas con comentarios y relaciones. En **Diseñador** se ve el diagrama.
-- **Vistas:** `vw_secciones_detalle`, `vw_matriculas_detalle`, `vw_notas_detalle` y `vw_promedios_matricula`.
-- **Rutinas:** los 74 procedimientos. Desde ahí se pueden ejecutar con parámetros.
+- **Estructura** · 15 tablas de negocio. En **Diseñador** se ven las relaciones entre facultades, carreras, planes y la operación académica.
+- **Vistas** · `vw_estudiantes_universidad`, `vw_cursos_universidad`, `vw_plan_estudios`, `vw_secciones_detalle` y las vistas de notas y matrículas.
+- **Rutinas** · 94 procedimientos que pueden ejecutarse con sus parámetros.
 - **SQL:** por ejemplo, `CALL sp_boleta_estudiante(1, 0);` o `SELECT * FROM vw_secciones_detalle;`.
 
 ## 2. Instalar la base desde phpMyAdmin
@@ -67,6 +67,8 @@ Abre `http://127.0.0.1:8081` e ingresa con `DB_USER` y `DB_PASSWORD`. Qué convi
 1. Crea la base desde el panel del hosting, con la colación `utf8mb4_0900_ai_ci` si se puede elegir.
 2. En phpMyAdmin, selecciona la base, abre **Importar** y sube `database/dist/aula_instalacion.sql`. Crea las tablas, las vistas y los procedimientos, y registra las migraciones.
 3. *(Opcional)* Importa `database/dist/aula_datos_demo.sql` para tener datos y cuentas de demostración.
+
+Para actualizar una instalación de Aula Enterprise 2.0 con datos, conserva un respaldo y ejecuta `npm run db:migrate` con la conexión de esa instalación. La migración 004 clasifica las filas previas. El instalador completo se importa en instalaciones nuevas.
 4. Sin datos de demostración, genera un administrador en tu equipo e importa el archivo resultante, que no se versiona:
 
    ```powershell

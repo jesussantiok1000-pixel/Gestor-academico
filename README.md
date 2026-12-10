@@ -5,7 +5,8 @@ Sistema web de gestión académica con **arquitectura de tres capas**: interfaz 
 Cubre el ciclo académico completo:
 
 ```text
-Periodo → Secciones (docente, aula, horario, cupo) → Matrícula (6 reglas) → Evaluaciones con pesos
+Facultades → Carreras → Plan de estudios → Secciones (docente, aula, horario, cupo)
+        → Matrícula validada contra el plan → Evaluaciones con pesos
         → Registro de notas → Cierre de acta (promedio ponderado, APROBADO / DESAPROBADO) → Boleta e historial
 ```
 
@@ -18,7 +19,7 @@ Periodo → Secciones (docente, aula, horario, cupo) → Matrícula (6 reglas) �
 | **Docente** | Solo sus secciones: evaluaciones, registro de notas, cierre de acta e impresión del acta |
 | **Estudiante** | Su panel, su boleta imprimible y su historial |
 
-El sistema incluye ocho módulos con CRUD, un panel por rol, búsqueda y paginación, validación en el navegador y en el servidor, y un acta exportable a CSV. Además, cada cambio queda auditado.
+El sistema incluye catálogos de facultades y carreras, planes de estudios editables, un panel por rol, búsqueda y paginación, y actas exportables a CSV. Las escrituras de la API quedan auditadas.
 
 ## Inicio rápido
 
@@ -40,13 +41,23 @@ npm start                     # http://127.0.0.1:3000
 
 ¿Solo tienes phpMyAdmin? Importa `database/dist/aula_instalacion.sql` y, si quieres datos de prueba, `database/dist/aula_datos_demo.sql`.
 
+## Facultad, carrera y plan de estudios
+
+Cada estudiante pertenece a una carrera. La facultad propietaria de un curso puede ofrecerlo a varias carreras con ciclos distintos. Para asociarlo, abre **Carreras → Plan de estudios** y registra la unidad como obligatoria o electiva. Si el curso queda fuera del plan del estudiante, la API devuelve `CURSO_FUERA_DEL_PLAN`.
+
+El coordinador determina la especialidad de la unidad al registrarla. Las secciones pueden usar otro docente de la misma especialidad. Los listados de estudiantes y cursos, el panel institucional y el ranking admiten filtros académicos.
+
+`npm run db:seed` incorpora una universidad ficticia reproducible. En una base vacía incluye 6 facultades, 13 carreras, 2.545 estudiantes, 95 docentes, 157 cursos, 616 secciones, 21.135 matrículas y 59.262 notas. Los planes ficticios ampliados ilustran los tres primeros ciclos y conservan las cuentas y escenarios de la exposición original.
+
+En una base de la versión 2.0, ejecuta `npm run db:migrate`. Los estudiantes y cursos previos se clasifican inicialmente en Ingeniería y en el plan de Ingeniería de Computación e Informática. Sus matrículas y notas conservan las relaciones existentes.
+
 ## Arquitectura
 
 ```mermaid
 flowchart LR
     P["Presentación<br/>HTML5 · Bootstrap 5 · JS"] -->|"HTTPS + JSON"| S["Sails.js<br/>API REST · políticas por rol"]
     S -->|"HTTP + JSON interno"| E["Express.js<br/>boletas · actas · indicadores"]
-    S -->|"CALL sp_…"| D[("MySQL 8<br/>74 procedimientos")]
+    S -->|"CALL sp_…"| D[("MySQL 8<br/>94 procedimientos")]
     E -->|"CALL sp_…"| D
 ```
 
@@ -85,6 +96,7 @@ Crea sus propios datos y los elimina al final. Para probar una instalación publ
 
 ## Versiones
 
+- `v2.1.0` · Facultades, carreras, planes y datos ficticios a escala universitaria.
 - `v1.1.0`: CRUD de estudiantes, docentes, cursos y notas con panel y reportes.
 - `v2.0.0`: Aula Enterprise. Incluye:
   - roles y sesiones, periodos, secciones, matrículas con reglas, evaluaciones ponderadas, actas, boletas y auditoría;

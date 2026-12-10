@@ -23,7 +23,9 @@ SELECT '91234007', 'Patricia', 'Huamán', 'docente7@example.test', 'Ingeniería 
 SELECT '91234008', 'Óscar', 'Linares', 'docente8@example.test', 'Estadística';
 
 -- Estudiantes ------------------------------------------------------------------
-INSERT IGNORE INTO estudiantes (dni, nombres, apellidos, correo)
+INSERT IGNORE INTO estudiantes (dni, nombres, apellidos, correo, carrera_id)
+SELECT datos.*, r.id
+FROM (
 SELECT '92345001', 'Ana', 'Rivera', 'estudiante1@example.test' UNION ALL
 SELECT '92345002', 'Bruno', 'Castillo', 'estudiante2@example.test' UNION ALL
 SELECT '92345003', 'Camila', 'Vega', 'estudiante3@example.test' UNION ALL
@@ -49,11 +51,12 @@ SELECT '92345022', 'Valeria', 'Soto', 'estudiante22@example.test' UNION ALL
 SELECT '92345023', 'Walter', 'Aguilar', 'estudiante23@example.test' UNION ALL
 SELECT '92345024', 'Ximena', 'Cruz', 'estudiante24@example.test' UNION ALL
 -- Ingresante sin historial: sirve para demostrar el rechazo por prerrequisito y por cupo.
-SELECT '92345025', 'Nadia', 'Quispe', 'estudiante25@example.test';
+SELECT '92345025', 'Nadia', 'Quispe', 'estudiante25@example.test'
+) datos JOIN carreras r ON r.codigo = 'ICI';
 
 -- Cursos (los avanzados exigen prerrequisito) ----------------------------------
-INSERT IGNORE INTO cursos (codigo, nombre, creditos, docente_id)
-SELECT v.codigo, v.nombre, v.creditos, d.id
+INSERT IGNORE INTO cursos (codigo, nombre, creditos, docente_id, facultad_id, especialidad)
+SELECT v.codigo, v.nombre, v.creditos, d.id, f.id, d.especialidad
 FROM (
   SELECT 'PRO-101' AS codigo, 'Programación web' AS nombre, 4 AS creditos, '91234001' AS dni UNION ALL
   SELECT 'BDA-102', 'Bases de datos', 4, '91234002' UNION ALL
@@ -66,7 +69,14 @@ FROM (
   SELECT 'ING-203', 'Ingeniería de software', 4, '91234007' UNION ALL
   SELECT 'EST-204', 'Estadística aplicada', 3, '91234008'
 ) v
-JOIN docentes d ON d.dni = v.dni;
+JOIN docentes d ON d.dni = v.dni
+JOIN facultades f ON f.codigo = 'ING';
+
+INSERT IGNORE INTO plan_estudios (carrera_id, curso_id, ciclo)
+SELECT r.id, c.id, IF(c.codigo IN ('API-106', 'BDA-201', 'ING-203', 'EST-204'), 2, 1)
+FROM carreras r CROSS JOIN cursos c
+WHERE r.codigo = 'ICI'
+  AND c.codigo IN ('PRO-101','BDA-102','DIS-103','MAT-104','GES-105','API-106','BDA-201','RED-202','ING-203','EST-204');
 
 UPDATE cursos c
 JOIN (
@@ -119,13 +129,19 @@ CROSS JOIN (
   SELECT 'Examen parcial', 25, 3 UNION ALL
   SELECT 'Examen final', 35, 4
 ) v
-WHERE NOT EXISTS (SELECT 1 FROM evaluaciones e WHERE e.seccion_id = s.id);
+WHERE EXISTS (
+  SELECT 1 FROM cursos c JOIN periodos p ON p.id = s.periodo_id
+  WHERE c.id = s.curso_id AND p.codigo IN ('2026-I','2026-II')
+    AND c.codigo IN ('PRO-101','BDA-102','DIS-103','MAT-104','GES-105','API-106','BDA-201','RED-202','ING-203','EST-204')
+)
+AND NOT EXISTS (SELECT 1 FROM evaluaciones e WHERE e.seccion_id = s.id);
 
 -- 2026-I: los 24 estudiantes llevaron los cursos base -----------------------------
 INSERT IGNORE INTO matriculas (estudiante_id, seccion_id)
 SELECT e.id, s.id
 FROM estudiantes e
 JOIN secciones s ON s.codigo = 'A'
+JOIN cursos c ON c.id = s.curso_id AND c.codigo IN ('PRO-101', 'BDA-102', 'DIS-103', 'MAT-104')
 JOIN periodos p ON p.id = s.periodo_id AND p.codigo = '2026-I'
 WHERE e.dni BETWEEN '92345001' AND '92345024';
 
@@ -157,15 +173,21 @@ INSERT IGNORE INTO notas (matricula_id, evaluacion_id, calificacion)
 SELECT m.id, ev.id,
   LEAST(20, 7 + MOD(m.estudiante_id * 7 + ev.orden * 5 + s.curso_id * 3, 14) + IF(MOD(m.estudiante_id + ev.orden, 3) = 0, 0.5, 0))
 FROM matriculas m
+JOIN estudiantes e ON e.id = m.estudiante_id AND e.dni BETWEEN '92345001' AND '92345025'
 JOIN secciones s ON s.id = m.seccion_id
+JOIN cursos c ON c.id = s.curso_id
+  AND c.codigo IN ('PRO-101','BDA-102','DIS-103','MAT-104','GES-105','API-106','BDA-201','RED-202','ING-203','EST-204')
 JOIN periodos p ON p.id = s.periodo_id
 JOIN evaluaciones ev ON ev.seccion_id = s.id
 WHERE m.estado = 'MATRICULADO'
+  AND s.acta_cerrada_en IS NULL
   AND (p.codigo = '2026-I' OR (p.codigo = '2026-II' AND ev.orden <= 2));
 
 -- Cierre de actas de 2026-I (misma regla que sp_cerrar_acta: aprueba con 11).
 UPDATE matriculas m
 JOIN secciones s ON s.id = m.seccion_id
+JOIN cursos c ON c.id = s.curso_id AND c.codigo IN ('PRO-101', 'BDA-102', 'DIS-103', 'MAT-104')
+JOIN estudiantes e ON e.id = m.estudiante_id AND e.dni BETWEEN '92345001' AND '92345024'
 JOIN periodos p ON p.id = s.periodo_id AND p.codigo = '2026-I'
 LEFT JOIN (
   SELECT n.matricula_id, ROUND(SUM(n.calificacion * e.peso) / 100, 2) AS promedio
@@ -177,6 +199,7 @@ WHERE s.acta_cerrada_en IS NULL AND m.estado = 'MATRICULADO';
 
 UPDATE secciones s
 JOIN periodos p ON p.id = s.periodo_id AND p.codigo = '2026-I'
+JOIN cursos c ON c.id = s.curso_id AND c.codigo IN ('PRO-101', 'BDA-102', 'DIS-103', 'MAT-104')
 SET s.acta_cerrada_en = '2026-07-24 18:00:00'
 WHERE s.acta_cerrada_en IS NULL;
 
@@ -196,9 +219,11 @@ WHERE m.estado = 'APROBADO';
 INSERT IGNORE INTO notas (matricula_id, evaluacion_id, calificacion)
 SELECT m.id, ev.id, LEAST(20, 9 + MOD(m.estudiante_id * 5 + ev.orden * 3, 11))
 FROM matriculas m
+JOIN estudiantes e ON e.id = m.estudiante_id AND e.dni BETWEEN '92345001' AND '92345025'
 JOIN secciones s ON s.id = m.seccion_id
 JOIN cursos c ON c.id = s.curso_id AND c.codigo = 'ING-203'
-JOIN evaluaciones ev ON ev.seccion_id = s.id AND ev.orden <= 2;
+JOIN evaluaciones ev ON ev.seccion_id = s.id AND ev.orden <= 2
+WHERE s.acta_cerrada_en IS NULL;
 
 -- Cuentas de acceso -------------------------------------------------------------
 INSERT IGNORE INTO usuarios (usuario, nombre, correo, clave_hash, rol_id)
