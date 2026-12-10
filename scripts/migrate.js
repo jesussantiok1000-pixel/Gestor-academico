@@ -5,10 +5,10 @@ const { setTimeout: delay } = require('node:timers/promises');
 const mysql = require('mysql2/promise');
 const { connectionOptions } = require('../database/client');
 
-const migrations = [{
-  version: '001_initial_schema',
-  files: ['gestion_academica.sql', 'procedimientos.sql'],
-}];
+const migrations = [
+  { version: '001_initial_schema', files: ['gestion_academica.sql', 'procedimientos.sql'] },
+  { version: '002_busqueda', files: ['002_busqueda.sql'] },
+];
 
 function parseSql(sql) {
   let delimiter = ';';

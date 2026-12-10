@@ -1,0 +1,39 @@
+{
+  "name": "aula-registro-academico",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Sistema de gestión académica con Sails.js, Express.js y MySQL",
+  "overrides": {
+    "sails": {
+      "express": "4.22.3",
+      "compression": "1.8.2"
+    },
+    "skipper": {
+      "body-parser": "1.20.9"
+    },
+    "qs": "6.17.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env scripts/start.js",
+    "start:api": "node --env-file-if-exists=.env backend-sails/app.js",
+    "start:reportes": "node --env-file-if-exists=.env backend-express/server.js",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "test": "node --test",
+    "test:integracion": "node --env-file-if-exists=.env scripts/check-integration.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "bootstrap": "5.3.9",
+    "bootstrap-icons": "1.13.2",
+    "express": "5.3.0",
+    "helmet": "9.0.0",
+    "mysql2": "3.26.5",
+    "sails": "1.5.18",
+    "zod": "4.6.7"
+  }
+}
