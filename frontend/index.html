@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="es" data-bs-theme="dark">
+<html lang="es" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Sistema de gestión académica institucional Aula">
-  <meta name="theme-color" content="#101521">
+  <meta name="theme-color" content="#0a62e6">
   <title>Aula · Gestión académica</title>
   <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
   <link rel="stylesheet" href="/vendor/bootstrap.css">
   <link rel="stylesheet" href="/vendor/icons.css">
   <link rel="stylesheet" href="/css/estilos.css">
+  <link rel="stylesheet" href="/css/configuracion.css">
   <script type="module" src="/js/app.js"></script>
 </head>
 <body hidden>
@@ -24,6 +25,7 @@
           <source media="(max-width: 380px)" srcset="/favicon.png" width="64" height="64">
           <img class="brand-mark" src="/media/logo-erp.webp" width="480" height="104" alt="">
         </picture>
+        <span class="brand-name" hidden></span>
       </a>
     </div>
     <button class="quick-search" id="open-navigation-search" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
@@ -40,6 +42,7 @@
           <i class="bi bi-chevron-down account-chevron" aria-hidden="true"></i>
         </summary>
         <div class="account-actions">
+          <a href="#configuracion" id="open-settings"><i class="bi bi-gear" aria-hidden="true"></i> Configuración</a>
           <button type="button" id="change-password"><i class="bi bi-key" aria-hidden="true"></i> Cambiar contraseña</button>
           <button type="button" id="logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button>
         </div>

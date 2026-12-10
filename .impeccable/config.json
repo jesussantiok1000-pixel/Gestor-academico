@@ -1,0 +1,34 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "frontend/css/estilos.css"
+        ],
+        "createdAt": "2026-12-10T06:38:59.885Z",
+        "reason": "user pinned graph-paper notebook texture (brief: estilo de textura tipo cuadernillo)"
+      },
+      {
+        "rule": "hard-offset-shadow",
+        "value": "*",
+        "files": [
+          "frontend/css/estilos.css"
+        ],
+        "createdAt": "2026-12-10T06:38:59.987Z",
+        "reason": "user pinned neobrutalist notebook style with hard offset shadows (Owlcrest reference)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "frontend/*.html"
+        ],
+        "createdAt": "2026-12-10T06:51:54.209Z"
+      }
+    ]
+  }
+}

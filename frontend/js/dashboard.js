@@ -1,7 +1,7 @@
 // Panel de control según el rol: institucional (administración), docente o estudiante.
 import { api } from './api.js';
 import { academicFilters, bindAcademicFilters } from './filtros-academicos.js';
-import { $, badge, escape, fillOptions, formatNumber, grade, icon, loadingError } from './vista.js';
+import { $, badge, escape, fillOptions, formatNumber, grade, icon, loadingError, skeleton } from './vista.js';
 
 const gradingBands = [['En riesgo', '0 a 10,99'], ['Suficiente', '11 a 13,99'], ['Bueno', '14 a 16,99'], ['Destacado', '17 a 20']];
 
@@ -126,7 +126,7 @@ export function showDashboard(main, user, signal) {
         ${institutionalView ? academicFilters('dashboard') : ''}
       </div>
     </div>
-    <div id="dashboard-data" aria-busy="true"><p role="status">Cargando indicadores…</p></div>`;
+    <div id="dashboard-data" aria-busy="true">${skeleton('dashboard')}</div>`;
   const container = $('#dashboard-data', main);
   const period = $('#dashboard-period', main);
   const scope = bindAcademicFilters(main, 'dashboard', signal, load);

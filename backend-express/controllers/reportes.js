@@ -1,6 +1,12 @@
 const reports = require('../services/reportes');
 const acta = require('../views/acta');
 const boleta = require('../views/boleta');
+const db = require('../../database/client');
+
+async function institution() {
+  const [[identity]] = await db.call('sp_consultar_institucion');
+  return identity;
+}
 
 const ID = /^[1-9]\d{0,9}$/;
 const notFound = (res, mensaje) => res.status(404).json({ error: { codigo: 'NO_ENCONTRADO', mensaje } });
@@ -41,7 +47,7 @@ async function report(req, res) {
   if (!id || periodo === null) return invalid(res);
   const data = await reports.report(id, periodo);
   if (!data) return notFound(res, 'No se encontró el estudiante.');
-  if (req.query.formato === 'html') return res.type('html').send(boleta(data));
+  if (req.query.formato === 'html') return res.type('html').send(boleta(data, await institution()));
   return res.json({ datos: { tipo: 'estudiante', ...data } });
 }
 
@@ -63,7 +69,7 @@ async function record(req, res) {
   if (!id) return invalid(res);
   const data = await reports.record(id);
   if (!data) return notFound(res, 'No se encontró la sección.');
-  if (req.query.formato === 'html') return res.type('html').send(acta.html(data));
+  if (req.query.formato === 'html') return res.type('html').send(acta.html(data, await institution()));
   if (req.query.formato === 'csv') {
     const name = `acta-${data.seccion.curso_codigo}-${data.seccion.codigo}-${data.seccion.periodo}.csv`.replace(/[^A-Za-z0-9._-]/g, '_');
     res.attachment(name);

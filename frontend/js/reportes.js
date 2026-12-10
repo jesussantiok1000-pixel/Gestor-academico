@@ -1,7 +1,7 @@
 // Reportes institucionales: ranking del periodo, boletas y actas (servicio Express).
 import { api } from './api.js';
 import { academicFilters, bindAcademicFilters } from './filtros-academicos.js';
-import { $, escape, fillOptions, grade, icon, loadingError } from './vista.js';
+import { $, escape, fillOptions, grade, icon, loadingError, skeleton } from './vista.js';
 
 export function showReports(main, _user, signal) {
   main.innerHTML = `
@@ -57,7 +57,7 @@ export function showReports(main, _user, signal) {
     request?.abort();
     request = new AbortController();
     const active = AbortSignal.any([signal, request.signal]);
-    ranking.textContent = 'Calculando…';
+    ranking.innerHTML = skeleton('table', 4);
     try {
       const query = new URLSearchParams({ periodo_id: rankingPeriod.value || '0', ...scope() });
       const { datos } = await api(`/reportes/ranking?${query}`, { signal: active });

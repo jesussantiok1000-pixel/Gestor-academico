@@ -2,7 +2,7 @@
 import { api } from './api.js';
 import { openDetails } from './detalle.js';
 import { confirmRemoval, openEditor } from './editor.js';
-import { $, badge, escape, fillOptions, formatDate, formatDateTime, formatNumber, grade, icon } from './vista.js';
+import { $, badge, escape, fillOptions, formatDate, formatDateTime, formatNumber, grade, icon, loadingError, skeleton } from './vista.js';
 
 export function formatCell(record, [, field, format]) {
   const value = typeof field === 'function' ? field(record) : record[field];
@@ -84,6 +84,7 @@ export function showRecords(main, key, module, user, signal) {
     const active = activeRequest.signal;
     status.textContent = 'Cargando…';
     content.setAttribute('aria-busy', 'true');
+    if (!content.querySelector('table')) content.innerHTML = skeleton('table', 5);
     try {
       const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '')), ...module.fixedFilters, pagina: page });
       const { datos, paginacion: { total, limite } } = await api(`/${key}?${query}`, { signal: active });
@@ -121,7 +122,7 @@ export function showRecords(main, key, module, user, signal) {
       if (!active.aborted) {
         records = [];
         status.textContent = '';
-        content.innerHTML = `<p class="empty" role="alert">${escape(error.message)} <button type="button" class="btn btn-secondary btn-sm" data-retry>Reintentar</button></p>`;
+        loadingError(content, error.message, load);
       }
     } finally {
       if (!active.aborted) content.setAttribute('aria-busy', 'false');

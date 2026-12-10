@@ -20,11 +20,20 @@ async function cargarSesion(req, res, next) {
 }
 
 const readJson = express.json({ limit: '256kb', inflate: false });
+const readInstitutionJson = express.json({ limit: '720kb', inflate: false });
 function bodyParser(req, res, next) {
   const writesJson = ['POST', 'PUT'].includes(req.method);
   // Defensa CSRF: además de la cookie SameSite=Strict, se rechazan escrituras de otros sitios.
   if (['POST', 'PUT', 'DELETE'].includes(req.method) && req.get('Sec-Fetch-Site') === 'cross-site') {
     return res.status(403).json({ error: { codigo: 'ORIGEN_INVALIDO', mensaje: 'Origen de la solicitud inválido.' } });
+  }
+  // Segunda barrera: si el navegador declara un Origin, debe ser este mismo sitio.
+  if (['POST', 'PUT', 'DELETE'].includes(req.method) && req.get('Origin')) {
+    let sameSite = false;
+    try { sameSite = new URL(req.get('Origin')).host === req.get('Host'); } catch { /* origen ilegible: se rechaza */ }
+    if (!sameSite) {
+      return res.status(403).json({ error: { codigo: 'ORIGEN_INVALIDO', mensaje: 'Origen de la solicitud inválido.' } });
+    }
   }
   if (!writesJson) return next();
   // Acciones sin cuerpo (cerrar sesión, cerrar acta, retirar): se aceptan vacías.
@@ -36,7 +45,8 @@ function bodyParser(req, res, next) {
     return res.status(415).json({ error: { codigo: 'FORMATO_INVALIDO', mensaje: 'Envía el formulario como JSON.' } });
   }
 
-  return readJson(req, res, (error) => {
+  const reader = req.method === 'PUT' && req.path === '/api/institucion' ? readInstitutionJson : readJson;
+  return reader(req, res, (error) => {
     if (!error) return next();
     const status = [400, 413, 415].includes(error.status) ? error.status : 400;
     const mensaje = status === 413 ? 'La solicitud supera el tamaño máximo.' : 'El cuerpo de la solicitud no es válido.';

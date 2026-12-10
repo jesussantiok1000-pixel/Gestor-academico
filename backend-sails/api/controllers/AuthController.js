@@ -14,11 +14,15 @@ module.exports = {
     if (!sessions.allowLogin(req)) {
       throw new AppError(429, 'DEMASIADOS_INTENTOS', 'Demasiados intentos desde este equipo. Espera 15 minutos.');
     }
+    if (sessions.pairBlocked(req, usuario)) {
+      throw new AppError(429, 'DEMASIADOS_INTENTOS', 'Demasiados intentos con esta cuenta desde este equipo. Espera 15 minutos.');
+    }
     const [[account]] = await db.call('sp_usuario_para_login', [usuario]);
     // Siempre se verifica un hash, exista o no la cuenta, para no revelar usuarios por el tiempo de respuesta.
     const valid = await verifyPassword(clave, account?.clave_hash || DUMMY_HASH);
     if (!account || !account.activo) {
       sessions.loginFailed(req);
+      sessions.pairFailed(req, usuario);
       throw invalid();
     }
     if (account.bloqueado) {
@@ -28,8 +32,10 @@ module.exports = {
     await db.call('sp_registrar_intento', [account.id, valid ? 1 : 0, sessions.clientIp(req)]);
     if (!valid) {
       sessions.loginFailed(req);
+      sessions.pairFailed(req, usuario);
       throw invalid();
     }
+    sessions.pairCleared(req, usuario);
 
     await sessions.start(req, res, account.id);
     const [[profile]] = await db.call('sp_consultar_usuario', [account.id]);

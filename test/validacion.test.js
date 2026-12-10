@@ -130,5 +130,5 @@ test('el lector SQL respeta DELIMITER, comentarios y sentencias incompletas', ()
   assert.equal(statements.length, 3);
   assert.match(statements[1], /BEGIN\n {2}SELECT 1;\nEND$/);
   assert.throws(() => parseSql('SELECT 1'), /incompleta/);
-  assert.equal(migrations.at(-1).version, '004_facultades');
+  assert.deepEqual(migrations.at(-1), { version: '006_bloqueo_progresivo', files: ['006_bloqueo_progresivo.sql'] });
 });

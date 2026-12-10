@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { loadInstitution } from './identidad.js';
 import { $ } from './vista.js';
 
 const form = $('#login-form');
@@ -6,6 +7,10 @@ const submit = $('#login-submit');
 const general = $('#login-error');
 const toggle = $('#toggle-password');
 const password = $('#clave');
+
+loadInstitution().then(({ nombre }) => {
+  document.title = `Iniciar sesión · ${nombre}`;
+}).catch(() => {});
 
 // Si ya hay una sesión activa, entra directamente al panel.
 api('/auth/sesion', { redirect: false }).then(() => location.replace('/')).catch(() => {});
@@ -15,7 +20,7 @@ toggle.addEventListener('click', () => {
   password.type = visible ? 'password' : 'text';
   toggle.setAttribute('aria-pressed', String(!visible));
   toggle.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
-  toggle.innerHTML = `<i class="bi bi-eye${visible ? '' : '-slash'}" aria-hidden="true"></i>`;
+  toggle.innerHTML = `<svg class="aula-icon" aria-hidden="true" focusable="false"><use href="/iconos-aula.svg#${visible ? 'eye' : 'eye-off'}"/></svg>`;
 });
 
 function setError(input, message) {

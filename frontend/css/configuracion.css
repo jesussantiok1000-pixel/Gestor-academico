@@ -1,0 +1,44 @@
+.account-actions #open-settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  color: var(--ink);
+  border-radius: 6px;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.account-actions #open-settings:is(:hover, [aria-current]) { background: var(--hover); }
+
+.brand.has-institution-name { gap: 8px; min-width: 0; }
+.has-institution-name .brand-mark { width: 40px; height: 36px; object-fit: contain; }
+.brand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 800; }
+.login-intro .has-institution-name { max-width: 100%; background: var(--card); }
+.login-intro .has-institution-name .brand-mark { width: 48px; height: 42px; }
+
+.settings-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+.settings-panel { padding: clamp(16px, 2.4vw, 26px); }
+.settings-panel h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 18px; }
+.settings-panel h2 :is(i, svg) { color: var(--blue-text); }
+.settings-panel form { display: grid; gap: 15px; }
+.settings-panel form > .btn { justify-self: start; }
+.settings-panel > .btn { margin-top: 16px; }
+.settings-profile { margin: 0; }
+.settings-logo { display: flex; align-items: center; min-height: 60px; padding: 9px 12px; background-color: #f4f7ff; border-radius: 8px; }
+.settings-logo img { display: block; max-width: 100%; max-height: 52px; }
+.settings-reset { display: flex; align-items: center; gap: 8px; }
+.settings-reset .form-check-input { margin-top: 0; flex: none; }
+[data-table-density="compacta"] .table :is(th, td) { padding-block: 5px; }
+
+[data-bs-theme="dark"] .topbar .brand:not(.has-institution-name) { background: #eef4ff; }
+[data-bs-theme="dark"] .has-institution-name .brand-mark { background: #eef4ff; border-radius: 5px; padding: 2px; }
+
+@media (max-width: 760px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .topbar .has-institution-name .brand-mark { width: 34px; height: 32px; }
+  .topbar .brand-name { max-width: 135px; }
+}
+
+@media (max-width: 440px) {
+  .topbar .brand-name { display: none; }
+}

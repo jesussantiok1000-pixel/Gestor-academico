@@ -28,6 +28,14 @@ const routes = {
   'GET /api/auth/sesion': { action: 'auth/profile' },
   'PUT /api/auth/clave': { action: 'auth/changePassword' },
 
+  // Preferencias personales e identidad institucional
+  'GET /api/configuracion/perfil': { action: 'configuracion/profile' },
+  'GET /api/configuracion/preferencias': { action: 'configuracion/preferences' },
+  'PUT /api/configuracion/preferencias': { action: 'configuracion/savePreferences' },
+  'GET /api/institucion': { action: 'configuracion/institution' },
+  'GET /api/institucion/logo': { action: 'configuracion/logo' },
+  'PUT /api/institucion': { action: 'configuracion/saveInstitution' },
+
   // Panel y reportes
   'GET /api/dashboard': { action: 'reportes/dashboard' },
   'GET /api/reportes/ranking': { action: 'reportes/ranking' },

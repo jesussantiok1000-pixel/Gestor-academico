@@ -1,7 +1,7 @@
 // Genera los archivos SQL de instalación para importar desde phpMyAdmin (o la consola mysql)
 // en un hosting donde no se puede ejecutar `npm run db:migrate`:
 //
-//   database/dist/aula_instalacion.sql  Esquema, vistas y procedimientos (migraciones 001-004)
+//   database/dist/aula_instalacion.sql  Esquema, vistas y procedimientos
 //                                       y su registro en schema_migrations.
 //   database/dist/aula_datos_demo.sql   Datos ficticios con cuentas de prueba (opcional).
 //   database/dist/aula_admin.sql        Solo si se definen ADMIN_USER y ADMIN_PASSWORD:

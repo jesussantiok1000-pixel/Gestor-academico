@@ -2,7 +2,7 @@ const { documento, escape, grade } = require('./documento');
 
 const estados = { MATRICULADO: 'En curso', APROBADO: 'Aprobado', DESAPROBADO: 'Desaprobado' };
 
-module.exports = function boleta({ periodo, estudiante, cursos, resumen }) {
+module.exports = function boleta({ periodo, estudiante, cursos, resumen }, institucion) {
   const filas = cursos.map((curso) => `
     <tr>
       <td>${escape(curso.curso_codigo)}</td>
@@ -14,6 +14,7 @@ module.exports = function boleta({ periodo, estudiante, cursos, resumen }) {
     </tr>`).join('');
 
   return documento({
+    institucion,
     titulo: 'Boleta de notas',
     subtitulo: periodo ? `${periodo.nombre} (${periodo.codigo})` : 'Sin periodo',
     contenido: `

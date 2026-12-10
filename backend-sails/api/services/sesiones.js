@@ -71,4 +71,35 @@ function loginFailed(req) {
   failures.set(key, { count: 1, reset: now + WINDOW });
 }
 
-module.exports = { allowLogin, clientIp, end, load, loginFailed, start };
+// Bloqueo por pareja IP + cuenta: 5 fallos seguidos contra la misma cuenta desde la misma IP
+// bloquean solo a esa IP durante 15 minutos. La cuenta sigue disponible para su dueño desde otro
+// equipo, así que un tercero no puede dejarla fuera con intentos repetidos.
+const PAIR_LIMIT = 5;
+const pairFailures = new Map();
+const pairKey = (req, user) => `${clientIp(req)}|${String(user).toLowerCase().slice(0, 150)}`;
+
+function pairBlocked(req, user) {
+  const entry = pairFailures.get(pairKey(req, user));
+  return Boolean(entry && entry.reset >= Date.now() && entry.count >= PAIR_LIMIT);
+}
+
+function pairFailed(req, user) {
+  const now = Date.now();
+  const key = pairKey(req, user);
+  const entry = pairFailures.get(key);
+  if (entry && entry.reset >= now) {
+    entry.count += 1;
+    return;
+  }
+  if (pairFailures.size > 5000) {
+    for (const [item, value] of pairFailures) if (value.reset < now) pairFailures.delete(item);
+    if (pairFailures.size > 5000) pairFailures.clear();
+  }
+  pairFailures.set(key, { count: 1, reset: now + WINDOW });
+}
+
+function pairCleared(req, user) {
+  pairFailures.delete(pairKey(req, user));
+}
+
+module.exports = { allowLogin, clientIp, end, load, loginFailed, pairBlocked, pairCleared, pairFailed, start };

@@ -1,22 +1,25 @@
 <!doctype html>
-<html lang="es" data-bs-theme="dark">
+<html lang="es" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Acceso al sistema de gestión académica Aula">
-  <meta name="theme-color" content="#101521">
+  <meta name="theme-color" content="#0a62e6">
   <title>Iniciar sesión · Aula</title>
   <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
   <link rel="stylesheet" href="/vendor/bootstrap.css">
   <link rel="stylesheet" href="/vendor/icons.css">
   <link rel="stylesheet" href="/css/estilos.css">
+  <link rel="stylesheet" href="/css/configuracion.css">
   <script type="module" src="/js/login.js"></script>
 </head>
 <body class="login-page">
   <main class="login-layout">
     <section class="login-intro" aria-labelledby="intro-title">
+      <div class="shapes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <a class="brand" href="/login.html" aria-label="ERP Académico, acceso">
         <img class="brand-mark" src="/media/logo-erp.webp" width="480" height="104" alt="">
+        <span class="brand-name" hidden></span>
       </a>
       <div class="login-copy">
         <h1 id="intro-title">Gestión académica</h1>
@@ -37,7 +40,7 @@
           <label class="form-label" for="clave">Contraseña</label>
           <div class="input-group has-validation">
             <input class="form-control" id="clave" name="clave" type="password" autocomplete="current-password" maxlength="200" required aria-describedby="clave-error">
-            <button class="btn btn-secondary" type="button" id="toggle-password" aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+            <button class="btn btn-secondary" type="button" id="toggle-password" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="aula-icon" aria-hidden="true" focusable="false"><use href="/iconos-aula.svg#eye"/></svg></button>
             <div class="invalid-feedback" id="clave-error"></div>
           </div>
         </div>

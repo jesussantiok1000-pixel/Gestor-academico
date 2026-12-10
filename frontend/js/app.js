@@ -2,23 +2,32 @@
 import { api } from './api.js';
 import { bindModuleSearch } from './buscar-modulos.js';
 import { hasUnsavedGrades, showGrades } from './calificaciones.js';
+import { showSettings } from './configuracion.js';
 import { showDashboard } from './dashboard.js';
 import { openForm } from './editor.js';
+import { institutionName, loadInstitution } from './identidad.js';
 import { curriculumModule, modules, navigation, views } from './modulos.js';
 import { showRecords } from './registros.js';
 import { showReports } from './reportes.js';
-import { $, escape, icon, loadingError, notify } from './vista.js';
+import { applyPreferences } from './tema.js';
+import { $, escape, icon, loadingError, notify, skeleton } from './vista.js';
 
 const main = $('#contenido');
 const menu = $('#menu');
 const sidebar = $('#sidebar');
 const toggle = $('#menu-toggle');
 const account = $('#account');
+const settingsLink = $('#open-settings');
 const now = new Date();
 $('#today').textContent = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
 $('#today').dateTime = new Intl.DateTimeFormat('fr-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
-const { datos: user } = await api('/auth/sesion');
+const [{ datos: user }, preferences] = await Promise.all([
+  api('/auth/sesion'),
+  api('/configuracion/preferencias', { redirect: false }).then(({ datos }) => datos).catch(() => undefined),
+  loadInstitution().catch(() => undefined),
+]);
+applyPreferences(preferences);
 const allowed = navigation.filter(([, item]) => item.roles.includes(user.rol));
 const studentTitle = user.rol === 'ESTUDIANTE' ? 'Mi avance' : user.rol === 'DOCENTE' ? 'Mis secciones' : null;
 const groups = [
@@ -42,7 +51,11 @@ $('#user-name').textContent = user.nombre;
 $('#user-role').textContent = user.rol_nombre;
 $('#avatar-initials').textContent = user.nombre.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || 'A';
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $('#search-shortcut').textContent = '⌘ K';
-bindModuleSearch(groups.flatMap(({ modules }) => modules));
+const settings = { title: 'Configuración', icon: 'gear' };
+bindModuleSearch([
+  ...groups.flatMap(({ modules }) => modules),
+  { key: 'configuracion', item: settings, label: settings.title, group: 'Cuenta' },
+]);
 document.body.hidden = false;
 
 function mobileMenu(open) {
@@ -75,6 +88,11 @@ $('.skip-link').addEventListener('click', (event) => {
   main.scrollIntoView();
 });
 
+settingsLink.addEventListener('click', () => {
+  account.open = false;
+  $('summary', account).focus();
+});
+
 $('#logout').addEventListener('click', async () => {
   account.open = false;
   if (hasUnsavedGrades() && !window.confirm('Hay notas sin guardar. ¿Salir de todos modos?')) return;
@@ -99,9 +117,13 @@ $('#change-password').addEventListener('click', () => {
 });
 
 let route;
+let pageTitle;
 let lastHash = location.hash;
+function updateTitle() {
+  document.title = `${pageTitle} · ${institutionName()}`;
+}
 async function showCurriculum(id, signal) {
-  main.innerHTML = '<p role="status">Cargando plan de estudios…</p>';
+  main.innerHTML = skeleton('table');
   try {
     const { datos } = await api(`/carreras/${id}`, { signal });
     if (!signal.aborted) showRecords(main, 'plan-estudios', curriculumModule(datos), user, signal);
@@ -112,20 +134,24 @@ async function showCurriculum(id, signal) {
 function render(focus = false) {
   lastHash = location.hash;
   const [hash, param] = location.hash.slice(1).split('/');
-  const entry = allowed.find(([key]) => key === hash) || allowed[0];
+  const entry = hash === 'configuracion' ? [hash, settings] : allowed.find(([key]) => key === hash) || allowed[0];
   const [key, item] = entry;
   const label = key === 'dashboard' && studentTitle ? studentTitle : item.title;
   route?.abort();
   route = new AbortController();
   main.dataset.view = key;
-  document.title = `${label} · Aula`;
+  pageTitle = label;
+  updateTitle();
+  if (key === 'configuracion') settingsLink.setAttribute('aria-current', 'page');
+  else settingsLink.removeAttribute('aria-current');
   for (const link of menu.querySelectorAll('a')) {
     if (link.hash === `#${key}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   mobileMenu(false);
 
-  if (key === 'carreras' && /^[1-9]\d{0,9}$/.test(param || '')) showCurriculum(param, route.signal);
+  if (key === 'configuracion') showSettings(main, user, route.signal, updateTitle);
+  else if (key === 'carreras' && /^[1-9]\d{0,9}$/.test(param || '')) showCurriculum(param, route.signal);
   else if (Object.hasOwn(modules, key)) showRecords(main, key, modules[key], user, route.signal);
   else if (item === views.notas) showGrades(main, user, route.signal, /^\d+$/.test(param || '') ? param : '');
   else if (item === views.reportes) showReports(main, user, route.signal);

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: ERP Académico",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Navy Ink", "canonical": "#0e1233", "tonalRamp": ["#05071a", "#0e1233", "#252b5c", "#444b78", "#6e75a0", "#9ca2c6", "#c6cff0", "#eaefff"] },
+      "paper": { "role": "neutral", "displayName": "Graph Paper", "canonical": "#f4f7ff", "tonalRamp": ["#9ca2c6", "#c6cff0", "#dde5fb", "#eaefff", "#f4f7ff", "#f8faff", "#fcfdff", "#ffffff"] },
+      "logo-blue": { "role": "primary", "displayName": "Logo Blue", "canonical": "#0a62e6", "tonalRamp": ["#04255a", "#0a4aae", "#0b55c8", "#0a62e6", "#0a74ff", "#5aa0ff", "#bcd8ff", "#e6f0ff"] },
+      "marker-yellow": { "role": "secondary", "displayName": "Marker Yellow", "canonical": "#ffcf33", "tonalRamp": ["#5c4500", "#a37a00", "#d9a900", "#ffcf33", "#ffdb66", "#ffe699", "#fff3c2", "#fffbe6"] },
+      "coral": { "role": "secondary", "displayName": "Coral", "canonical": "#ff5d4a", "tonalRamp": ["#5a0f08", "#b3261e", "#e84a37", "#ff5d4a", "#ff7565", "#ff9a8d", "#ffc7bf", "#ffe6e2"] },
+      "green": { "role": "secondary", "displayName": "Green", "canonical": "#12a066", "tonalRamp": ["#04301d", "#0a6b43", "#0d8554", "#12a066", "#3bc08a", "#6fe0b0", "#b6f0d4", "#e3f9ee"] },
+      "violet": { "role": "tertiary", "displayName": "Violet", "canonical": "#7b5cff", "tonalRamp": ["#1d0f66", "#3f26b8", "#5b3df0", "#7b5cff", "#9a82ff", "#c4b5ff", "#e0d8ff", "#f3f0ff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page h1 in Bricolage Grotesque 800." },
+      "headline": { "displayName": "Headline", "purpose": "Panel, card and dialog titles." },
+      "numeric": { "displayName": "Numeric", "purpose": "Metric values and mini-stats." },
+      "body": { "displayName": "Body", "purpose": "Atkinson Hyperlegible Next for all running text and data." },
+      "label": { "displayName": "Label", "purpose": "Uppercase tracked table column headers." }
+    },
+    "shadows": [
+      { "name": "micro", "value": "2px 2px 0 #0e1233", "purpose": "Small buttons, chips, mobile menu toggle." },
+      { "name": "small", "value": "3px 3px 0 #0e1233", "purpose": "Buttons, search field, active nav tab." },
+      { "name": "standard", "value": "4px 4px 0 #0e1233", "purpose": "Cards, panels, metrics, menus, toast." },
+      { "name": "large", "value": "7px 7px 0 #0e1233", "purpose": "Dashboard hero and login copy card." },
+      { "name": "dialog", "value": "8px 8px 0 #0e1233", "purpose": "Dialogs." },
+      { "name": "focus-ink", "value": "3px 3px 0 #0a62e6", "purpose": "Form field focus (coral when invalid)." }
+    ],
+    "motion": [
+      { "name": "motion-short", "value": "130ms ease", "purpose": "Press, hover and background transitions." },
+      { "name": "motion-ease", "value": "cubic-bezier(.22, 1, .36, 1)", "purpose": "Dialog rise-in (200ms) and hero shape settle (520-640ms). Disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "wide", "value": "1120px" },
+      { "name": "tablet", "value": "880px" },
+      { "name": "drawer", "value": "760px" },
+      { "name": "phone", "value": "600px" },
+      { "name": "tiny", "value": "380px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid logo-blue action, one per page header.",
+      "html": "<button class=\"ds-btn-primary\">Nueva matrícula</button>",
+      "css": ".ds-btn-primary{background:var(--blue,#0a62e6);color:#fff;font-weight:700;padding:8px 15px;border:2px solid #0e1233;border-radius:8px;box-shadow:3px 3px 0 #0e1233;transition:transform 130ms ease,box-shadow 130ms ease,background 130ms ease;cursor:pointer}.ds-btn-primary:hover{background:#0b55c8;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #0e1233}.ds-btn-primary:active{transform:translate(3px,3px);box-shadow:0 0 0 #0e1233}.ds-btn-primary:focus-visible{outline:3px solid #0a62e6;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White ink-outlined action; yellow when pressed.",
+      "html": "<button class=\"ds-btn-secondary\">Exportar</button>",
+      "css": ".ds-btn-secondary{background:#fff;color:#0e1233;font-weight:700;padding:8px 15px;border:2px solid #0e1233;border-radius:8px;box-shadow:3px 3px 0 #0e1233;transition:transform 130ms ease,box-shadow 130ms ease,background 130ms ease;cursor:pointer}.ds-btn-secondary:hover{background:#fff3c2;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #0e1233}.ds-btn-secondary:active{background:#ffcf33;transform:translate(3px,3px);box-shadow:0 0 0 #0e1233}.ds-btn-secondary:focus-visible{outline:3px solid #0a62e6;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White ink-bordered field with a blue offset shadow on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Buscar alumno\">",
+      "css": ".ds-input{color:#0e1233;background:#fff;border:2px solid #0e1233;border-radius:8px;padding:6px 12px;font-size:.95rem}.ds-input::placeholder{color:#5b6190}.ds-input:focus{background:#fffdf0;box-shadow:3px 3px 0 #0a62e6;outline:none}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Blue notebook cover; the current page is a yellow tab.",
+      "html": "<nav class=\"ds-nav\"><a>Panel</a><a aria-current=\"page\">Matrículas</a><a>Notas</a></nav>",
+      "css": ".ds-nav{display:grid;gap:4px;width:210px;padding:14px;background:#0a62e6;border:2px solid #0e1233;border-radius:8px}.ds-nav a{display:flex;align-items:center;min-height:40px;padding:6px 11px;color:#fff;font-weight:650;border:2px solid transparent;border-radius:8px}.ds-nav a:hover{background:#ffffff2e}.ds-nav a[aria-current=page]{color:#0e1233;background:#ffcf33;border-color:#0e1233;box-shadow:3px 3px 0 #0e1233;font-weight:800;transform:translateX(3px)}"
+    },
+    {
+      "name": "Stamp",
+      "kind": "chip",
+      "refersTo": "stamp-ok",
+      "description": "Status as a bordered uppercase pill.",
+      "html": "<span class=\"ds-stamp ds-ok\">Aprobado</span> <span class=\"ds-stamp ds-bad\">Desaprobado</span> <span class=\"ds-stamp ds-info\">Matriculado</span>",
+      "css": ".ds-stamp{display:inline-block;padding:2px 9px;border:1.5px solid #0e1233;border-radius:6px;color:#0e1233;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}.ds-ok{background:#b6f0d4}.ds-bad{background:#ffc7bf}.ds-info{background:#bcd8ff}"
+    },
+    {
+      "name": "Index-Tab Metric Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Signature: a coloured tab hangs from the card's top edge.",
+      "html": "<div class=\"ds-metric\"><b>16.4</b><small>Promedio del periodo</small></div>",
+      "css": ".ds-metric{position:relative;padding:22px 14px 14px;background:#fff;color:#0e1233;border:2px solid #0e1233;border-radius:10px;box-shadow:4px 4px 0 #0e1233;width:220px}.ds-metric::before{content:\"\";position:absolute;top:-2px;left:20px;width:54px;height:11px;background:#6fe0b0;border:2px solid #0e1233;border-top:0;border-radius:0 0 8px 8px}.ds-metric b{display:block;font:800 1.8rem/1.1 'Bricolage Grotesque',system-ui,sans-serif}.ds-metric small{color:#444b78;font-weight:600}"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "table-header",
+      "description": "Yellow tool bar, navy header band, cream row hover.",
+      "html": "<div class=\"ds-table-panel\"><div class=\"ds-tools\">12 registros</div><table class=\"ds-table\"><thead><tr><th>Código</th><th>Alumno</th></tr></thead><tbody><tr><td>2024-001</td><td>Ana Quispe</td></tr><tr><td>2024-002</td><td>Luis Rojas</td></tr></tbody></table></div>",
+      "css": ".ds-table-panel{background:#fff;border:2px solid #0e1233;border-radius:10px;box-shadow:4px 4px 0 #0e1233;overflow:hidden;color:#0e1233}.ds-tools{padding:13px 16px;background:#ffcf33;border-bottom:2px solid #0e1233;font-weight:750}.ds-table{width:100%;border-collapse:collapse}.ds-table th{padding:11px 14px;background:#0e1233;color:#fff;font:800 .78rem 'Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:left}.ds-table td{padding:11px 14px;border-bottom:1px solid #c6cff0;font-size:.92rem}.ds-table tbody tr:hover td{background:#fff3c2}"
+    },
+    {
+      "name": "Dashboard Hero",
+      "kind": "custom",
+      "refersTo": "hero",
+      "description": "Logo-blue block with outlined geometric shapes and a score.",
+      "html": "<section class=\"ds-hero\"><h2>Promedio del periodo</h2><div class=\"ds-score\">16.4<small> / 20</small></div></section>",
+      "css": ".ds-hero{position:relative;isolation:isolate;overflow:hidden;width:380px;min-height:200px;padding:26px 30px;color:#fff;background:#0a62e6;border:2px solid #0e1233;border-radius:14px;box-shadow:7px 7px 0 #0e1233;display:flex;flex-direction:column;justify-content:flex-end}.ds-hero::before{content:\"\";position:absolute;z-index:-1;top:-46px;right:14%;width:130px;height:130px;background:#ffcf33;border:2px solid #0e1233;border-radius:50%}.ds-hero::after{content:\"\";position:absolute;z-index:-1;top:22px;right:-26px;width:100px;height:90px;background:#ff5d4a;border:2px solid #0e1233;clip-path:polygon(50% 0,100% 100%,0 100%)}.ds-hero h2{margin:0;font:700 1rem/1.4 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#fff}.ds-score{font:800 4rem/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em}.ds-score small{font:700 1.2rem system-ui,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Notebook That Runs the University",
+    "overview": "The system is a university cuaderno that happens to run enrollments and grade sheets. The ground is cool graph paper; the shell is a blue notebook cover with spiral holes; every object is outlined in navy ink at 2px and sits on a hard offset shadow. Colour is flat and assigned by role. It deliberately is not a grey SaaS admin and not a dark glass dashboard.",
+    "keyCharacteristics": [
+      "Navy ink (#0e1233) is the only outline, shadow and header colour.",
+      "Blue is the committed shell colour; yellow marks the active tab and tool rows.",
+      "Hard offset shadows that collapse on press; no blur anywhere.",
+      "Colour identifies category (tabs, bars), severity is a stamp.",
+      "Hyperlegible body type with heavy display headings."
+    ],
+    "rules": [
+      { "name": "The Ink Rule", "body": "Every outline is 2px navy ink and every shadow is navy ink. A coloured or grey border is a bug; colour lives inside the outline.", "section": "colors" },
+      { "name": "The Role-Not-Gradient Rule", "body": "Colours are flat fills assigned to a role (shell, active, danger, category). No gradients, no tints on tints.", "section": "colors" },
+      { "name": "The Text-Blue Rule", "body": "Bright and Logo Blue are fills. Blue text on white uses Link Blue (#0b4fc2); red and green text use the dark text variants.", "section": "colors" },
+      { "name": "The Two-Voices Rule", "body": "Bricolage speaks only in headings, big numbers, and avatar initials; Atkinson carries all running text, labels and data.", "section": "typography" },
+      { "name": "The Press Rule", "body": "Interactive objects lift on hover and sink on press. Static objects never move. Reduced-motion removes the translation.", "section": "elevation" },
+      { "name": "The No-Blur Rule", "body": "Shadows are solid ink with zero blur radius.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do outline every raised object at 2px #0e1233 and give it a zero-blur ink offset shadow from the shadow vocabulary.",
+      "Do colour-code categories (faculty, subject, panel) with an index tab or bar fill from the marker palette, and keep severity in stamps.",
+      "Do use Marker Yellow only for the active nav tab, tool rows, dialog headers, toasts and keycaps.",
+      "Do put the single primary solid-blue button at the top right of the page header.",
+      "Do show rule rejections as plain Spanish text in the form error block or the coral toast.",
+      "Do use Link Blue / Coral Text / Green Text for coloured text on white, and keep focus outlines at 3px.",
+      "Do keep geometric figures to the dashboard hero and login cover."
+    ],
+    "donts": [
+      "Don't use grey borders, soft blurred shadows, gradients or glass.",
+      "Don't use marker colours (violet, pink, teal) for text or status.",
+      "Don't move static elements; only buttons, metric links and the search field lift and press.",
+      "Don't add decorative geometric shapes to data screens.",
+      "Don't replace Bootstrap controls with custom widgets; restyle them with the tokens."
+    ]
+  }
+}

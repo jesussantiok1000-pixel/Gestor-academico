@@ -1,6 +1,6 @@
 const { date, documento, escape, grade } = require('./documento');
 
-function html({ seccion, evaluaciones, estudiantes }) {
+function html({ seccion, evaluaciones, estudiantes }, institucion) {
   const cerrada = Boolean(seccion.acta_cerrada);
   const final = (fila) => (cerrada ? fila.promedio_final : fila.promedio_acumulado);
   const filas = estudiantes.map((fila, index) => `
@@ -15,6 +15,7 @@ function html({ seccion, evaluaciones, estudiantes }) {
   const aprobados = estudiantes.filter((fila) => fila.estado === 'APROBADO').length;
 
   return documento({
+    institucion,
     titulo: cerrada ? 'Acta de notas' : 'Registro de notas (borrador)',
     subtitulo: `${seccion.curso_codigo} · ${seccion.curso} · Sección ${seccion.codigo}`,
     contenido: `

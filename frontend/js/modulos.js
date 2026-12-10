@@ -209,7 +209,7 @@ export const modules = {
     search: 'Usuario, acción o entidad',
     filters: [{
       name: 'entidad', label: 'Entidad',
-      choices: ['usuarios', 'facultades', 'carreras', 'plan_estudios', 'estudiantes', 'docentes', 'cursos', 'periodos', 'secciones', 'matriculas', 'evaluaciones', 'notas'].map((v) => [v, v]),
+      choices: ['usuarios', 'institucion', 'facultades', 'carreras', 'plan_estudios', 'estudiantes', 'docentes', 'cursos', 'periodos', 'secciones', 'matriculas', 'evaluaciones', 'notas'].map((v) => [v, v]),
     }],
     columns: [
       ['Fecha', 'creado_en', 'datetime'], ['Usuario', (r) => r.usuario || 'sistema'], ['Acción', 'accion'],

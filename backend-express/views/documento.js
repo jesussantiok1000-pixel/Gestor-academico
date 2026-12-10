@@ -5,13 +5,15 @@ const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => enti
 const grade = (value) => (value === null || value === undefined ? '—' : Number(value).toFixed(2));
 const date = (value) => new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeZone: 'America/Lima' }).format(value ? new Date(value) : new Date());
 
-function documento({ titulo, subtitulo, contenido }) {
+function documento({ titulo, subtitulo, contenido, institucion }) {
+  const nombre = institucion?.nombre ?? 'ERP Académico';
+  const logo = institucion?.logo_personalizado ? '/api/institucion/logo' : '/media/logo-erp.webp';
   return `<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(titulo)} · Aula</title>
+<title>${escape(titulo)} · ${escape(nombre)}</title>
 <style>
   :root { --ink: #182639; --muted: #53637a; --line: #cfd9e6; --accent: #204ca4; }
   * { box-sizing: border-box; }
@@ -19,6 +21,7 @@ function documento({ titulo, subtitulo, contenido }) {
   .sheet { max-width: 960px; margin: 0 auto; padding: 36px 40px; background: white; border: 1px solid var(--line); border-radius: 10px; }
   header { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; border-bottom: 3px solid var(--accent); padding-bottom: 16px; margin-bottom: 22px; }
   .brand { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+  .brand img { display: block; width: 170px; max-width: 100%; height: 44px; object-fit: contain; object-position: left; margin-bottom: 4px; }
   .brand small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
   h1 { margin: 0; font-size: 20px; text-align: right; }
   h1 small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
@@ -52,7 +55,7 @@ function documento({ titulo, subtitulo, contenido }) {
 <div class="toolbar"><button type="button" id="imprimir">Imprimir o guardar PDF</button></div>
 <main class="sheet">
   <header>
-    <div class="brand">Aula<small>Sistema de gestión académica</small></div>
+    <div class="brand"><img src="${logo}" alt="">${escape(nombre)}<small>Sistema de gestión académica</small></div>
     <h1>${escape(titulo)}<small>${escape(subtitulo)}</small></h1>
   </header>
   ${contenido}

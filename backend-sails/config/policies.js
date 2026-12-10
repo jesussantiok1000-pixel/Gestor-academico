@@ -7,6 +7,10 @@ module.exports.policies = {
   'auth/login': true,
   'auth/logout': true,
 
+  'configuracion/institution': true,
+  'configuracion/logo': true,
+  'configuracion/saveInstitution': 'soloAdmin',
+
   'estudiantes/*': 'gestion',
   'docentes/*': 'gestion',
   'cursos/*': 'gestion',

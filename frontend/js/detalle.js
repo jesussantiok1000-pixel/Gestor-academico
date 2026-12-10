@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { formatCell } from './registros.js';
-import { $, escape } from './vista.js';
+import { $, escape, skeleton } from './vista.js';
 
 const dialog = $('#details');
 const title = $('#details-title');
@@ -16,7 +16,7 @@ export async function openDetails(resource, module, id, loaded) {
   request = new AbortController();
   const { signal } = request;
   title.textContent = `Consultar ${module.singular}`;
-  content.textContent = 'Cargando registro…';
+  content.innerHTML = skeleton('lines');
   dialog.showModal();
   try {
     // La auditoría no tiene consulta individual: se muestra la fila ya cargada.

@@ -54,6 +54,8 @@ async function run() {
   assert.equal((await anon.request('/api/salud', 200)).baseDatos, 'conectada');
   assert.match(await anon.request('/login.html', 200), /Iniciar sesión/);
   await anon.request('/api/estudiantes', 401);
+  await anon.request('/api/configuracion/preferencias', 401);
+  assert.ok((await anon.request('/api/institucion', 200)).datos.nombre);
   await rule(anon.login(adminUser, 'clave-incorrecta-123', 401), 'CREDENCIALES_INVALIDAS');
   check('salud, página de acceso, 401 sin sesión y credenciales inválidas');
 
@@ -172,6 +174,21 @@ async function run() {
   const own = await teacher.request(`/api/secciones?periodo_id=${periodo.id}`, 200);
   assert.ok(own.datos.every((s) => s.docente_id === d1.id));
   check('cuentas vinculadas, políticas por rol y aislamiento de secciones del docente');
+
+  const perfil = (await teacher.request('/api/configuracion/perfil', 200)).datos;
+  assert.equal(perfil.rol, 'DOCENTE');
+  assert.equal(perfil.ficha.nombres, d1.nombres);
+  const personal = '/api/configuracion/preferencias';
+  const adminPreferences = (await admin.request(personal, 200)).datos;
+  assert.deepEqual((await teacher.request(personal, 200)).datos, { tema: 'oscuro', densidad: 'comoda' });
+  const changedPreferences = { tema: 'claro', densidad: 'compacta' };
+  await teacher.request(personal, 200, 'PUT', changedPreferences);
+  const otherSession = client();
+  await otherSession.login(`doc${tag}`, `Docente${tag}x`);
+  assert.deepEqual((await otherSession.request(personal, 200)).datos, changedPreferences);
+  assert.deepEqual((await admin.request(personal, 200)).datos, adminPreferences);
+  await teacher.request('/api/institucion', 403, 'PUT', { nombre: 'Cambio sin permiso' });
+  check('perfil vinculado, preferencias por usuario y escritura institucional reservada al administrador');
 
   // Evaluaciones y notas
   const parcial = (await teacher.request(`/api/secciones/${s1.id}/evaluaciones`, 201, 'POST', { nombre: 'Parcial', peso: 40 })).datos;
