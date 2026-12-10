@@ -1,6 +1,6 @@
 {
   "name": "aula-enterprise",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Sistema académico institucional: Sails.js (API REST) + Express.js (reportes) + MySQL con procedimientos almacenados.",
   "overrides": {

@@ -96,6 +96,7 @@ Crea sus propios datos y los elimina al final. Para probar una instalación publ
 
 ## Versiones
 
+- `v2.2.0` · Interfaz oscura, iconos propios y buscador de módulos con `Ctrl+K` o `⌘+K`.
 - `v2.1.0` · Facultades, carreras, planes y datos ficticios a escala universitaria.
 - `v1.1.0`: CRUD de estudiantes, docentes, cursos y notas con panel y reportes.
 - `v2.0.0`: Aula Enterprise. Incluye:

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Sistema de gestión académica institucional Aula">
-  <meta name="theme-color" content="#16243a">
+  <meta name="theme-color" content="#101521">
   <title>Aula · Gestión académica</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/bootstrap.css">
@@ -14,32 +14,59 @@
 </head>
 <body hidden>
   <a class="skip-link" href="#contenido">Ir al contenido</a>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#dashboard" aria-label="Aula, inicio">
-        <span class="brand-mark"><i class="bi bi-book-half" aria-hidden="true"></i></span>
-        <span>Aula<small>Gestión académica</small></span>
-      </a>
-      <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="menu" aria-expanded="false">
-        <i class="bi bi-list" aria-hidden="true"></i><span>Menú</span>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir navegación">
+        <i class="bi bi-list" aria-hidden="true"></i>
       </button>
+      <a class="brand" href="#dashboard" aria-label="Aula, inicio">
+        <img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">
+        <span>Aula <small>Enterprise</small></span>
+      </a>
+    </div>
+    <button class="quick-search" id="open-navigation-search" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <span>Buscar módulos</span>
+      <kbd aria-hidden="true" id="search-shortcut">Ctrl K</kbd>
+    </button>
+    <div class="user-bar">
+      <time id="today"></time>
+      <details class="account" id="account">
+        <summary class="user-chip" aria-label="Mi cuenta">
+          <span class="avatar" id="avatar-initials" aria-hidden="true"></span>
+          <span class="user-identity"><b id="user-name"></b><small id="user-role"></small></span>
+          <i class="bi bi-chevron-down account-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="account-actions">
+          <button type="button" id="change-password"><i class="bi bi-key" aria-hidden="true"></i> Cambiar contraseña</button>
+          <button type="button" id="logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
       <nav class="navigation" id="menu" aria-label="Navegación principal"></nav>
     </aside>
     <div class="workspace">
-      <header class="topbar">
-        <span id="breadcrumb"><i class="bi bi-house-door" aria-hidden="true"></i><span>Aula</span><i class="bi bi-chevron-right" aria-hidden="true"></i><span id="location-label">Panel de control</span></span>
-        <div class="user-bar">
-          <time id="today"></time>
-          <span class="user-chip"><i class="bi bi-person-circle" aria-hidden="true"></i><span><b id="user-name"></b><small id="user-role"></small></span></span>
-          <button class="icon-button" type="button" id="change-password" title="Cambiar contraseña" aria-label="Cambiar contraseña"><i class="bi bi-key" aria-hidden="true"></i></button>
-          <button class="icon-button" type="button" id="logout" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
-        </div>
-      </header>
-      <main id="contenido" tabindex="-1"></main>
+      <main id="contenido" tabindex="-1" data-view="dashboard"></main>
     </div>
   </div>
 
   <div class="notification" id="notification" role="status" aria-live="polite"></div>
+
+  <dialog id="navigation-search" class="search-dialog" aria-labelledby="navigation-search-title">
+    <div class="dialog-heading">
+      <h2 id="navigation-search-title">Buscar módulos</h2>
+      <button type="button" class="icon-button" data-close aria-label="Cerrar búsqueda"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="dialog-body">
+      <label for="navigation-query" class="visually-hidden">Nombre del módulo</label>
+      <input type="search" class="form-control" id="navigation-query" placeholder="Estudiantes, matrículas, reportes…" autocomplete="off" autofocus>
+      <ul id="navigation-results" class="navigation-results" aria-label="Módulos disponibles"></ul>
+      <p id="navigation-empty" class="section-caption mt-3" role="status" hidden>No se encontraron módulos.</p>
+    </div>
+  </dialog>
 
   <dialog id="details" aria-labelledby="details-title">
     <div class="dialog-heading">

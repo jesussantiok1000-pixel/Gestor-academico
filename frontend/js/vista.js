@@ -1,7 +1,17 @@
 export const $ = (selector, scope = document) => scope.querySelector(selector);
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => entities[char]);
-export const icon = (name) => `<i class="bi bi-${name}" aria-hidden="true"></i>`;
+const aulaIcons = {
+  'grid-1x2': 'panel', building: 'facultad', mortarboard: 'carrera', people: 'estudiantes',
+  'person-video3': 'docentes', journals: 'cursos', calendar3: 'periodos',
+  'grid-3x3-gap': 'secciones', 'person-check': 'matriculas', 'clipboard-check': 'notas',
+  'clipboard-data': 'notas', 'bar-chart-line': 'reportes', 'person-gear': 'usuarios', 'shield-check': 'auditoria',
+};
+export function icon(name) {
+  return Object.hasOwn(aulaIcons, name)
+    ? `<svg class="aula-icon" aria-hidden="true" focusable="false"><use href="/iconos-aula.svg#${aulaIcons[name]}"/></svg>`
+    : `<i class="bi bi-${escape(name)}" aria-hidden="true"></i>`;
+}
 export const formatNumber = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
 export const formatGrade = new Intl.NumberFormat('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dateFormat = new Intl.DateTimeFormat('es', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });

@@ -1,5 +1,6 @@
 // Arranque de la aplicación: valida la sesión, arma el menú según el rol y enruta por hash.
 import { api } from './api.js';
+import { bindModuleSearch } from './buscar-modulos.js';
 import { hasUnsavedGrades, showGrades } from './calificaciones.js';
 import { showDashboard } from './dashboard.js';
 import { openForm } from './editor.js';
@@ -10,7 +11,9 @@ import { $, escape, icon, loadingError, notify } from './vista.js';
 
 const main = $('#contenido');
 const menu = $('#menu');
+const sidebar = $('#sidebar');
 const toggle = $('#menu-toggle');
+const account = $('#account');
 const now = new Date();
 $('#today').textContent = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
 $('#today').dateTime = new Intl.DateTimeFormat('fr-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
@@ -18,19 +21,54 @@ $('#today').dateTime = new Intl.DateTimeFormat('fr-CA', { year: 'numeric', month
 const { datos: user } = await api('/auth/sesion');
 const allowed = navigation.filter(([, item]) => item.roles.includes(user.rol));
 const studentTitle = user.rol === 'ESTUDIANTE' ? 'Mi avance' : user.rol === 'DOCENTE' ? 'Mis secciones' : null;
+const groups = [
+  ['', ['dashboard']],
+  ['Universidad', ['facultades', 'carreras', 'estudiantes', 'docentes', 'cursos']],
+  ['Gestión académica', ['periodos', 'secciones', 'matriculas', 'notas', 'reportes']],
+  ['Administración', ['usuarios', 'auditoria']],
+].map(([name, keys]) => ({
+  name,
+  modules: allowed.filter(([key]) => keys.includes(key)).map(([key, item]) => ({
+    key, item, group: name, label: key === 'dashboard' && studentTitle ? studentTitle : item.title,
+  })),
+})).filter(({ modules }) => modules.length);
 
-menu.innerHTML = allowed.map(([key, item]) => (
-  `<a href="#${key}">${icon(item.icon)}${escape(key === 'dashboard' && studentTitle ? studentTitle : item.title)}</a>`
-)).join('');
+menu.innerHTML = groups.map(({ name, modules }) => `
+  <div class="navigation-group" ${name ? `role="group" aria-label="${escape(name)}"` : ''}>
+    ${name ? `<span class="navigation-label" aria-hidden="true">${escape(name)}</span>` : ''}
+    ${modules.map(({ key, item, label }) => `<a href="#${key}">${icon(item.icon)}<span>${escape(label)}</span></a>`).join('')}
+  </div>`).join('');
 $('#user-name').textContent = user.nombre;
 $('#user-role').textContent = user.rol_nombre;
+$('#avatar-initials').textContent = user.nombre.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || 'A';
+if (/Mac|iPhone|iPad/.test(navigator.platform)) $('#search-shortcut').textContent = '⌘ K';
+bindModuleSearch(groups.flatMap(({ modules }) => modules));
 document.body.hidden = false;
 
 function mobileMenu(open) {
-  menu.classList.toggle('is-open', open);
+  sidebar.classList.toggle('is-open', open);
   toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Cerrar navegación' : 'Abrir navegación');
 }
-toggle.addEventListener('click', () => mobileMenu(!menu.classList.contains('is-open')));
+toggle.addEventListener('click', () => mobileMenu(!sidebar.classList.contains('is-open')));
+document.addEventListener('click', (event) => {
+  if (account.open && !account.contains(event.target)) account.open = false;
+  if (sidebar.classList.contains('is-open') && !toggle.contains(event.target)) {
+    if (!sidebar.contains(event.target) || event.target.closest('a[aria-current="page"]')) {
+      mobileMenu(false);
+    }
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || event.defaultPrevented || $('dialog[open]')) return;
+  if (account.open) {
+    account.open = false;
+    $('summary', account).focus();
+  } else if (sidebar.classList.contains('is-open')) {
+    mobileMenu(false);
+    toggle.focus();
+  }
+});
 $('.skip-link').addEventListener('click', (event) => {
   event.preventDefault();
   main.focus();
@@ -38,22 +76,27 @@ $('.skip-link').addEventListener('click', (event) => {
 });
 
 $('#logout').addEventListener('click', async () => {
+  account.open = false;
   if (hasUnsavedGrades() && !window.confirm('Hay notas sin guardar. ¿Salir de todos modos?')) return;
   await api('/auth/logout', { method: 'POST' }).catch(() => {});
   location.replace('/login.html');
 });
 
-$('#change-password').addEventListener('click', () => openForm({
-  title: 'Cambiar mi contraseña', submitLabel: 'Actualizar',
-  fields: [
-    { name: 'actual', label: 'Contraseña actual', type: 'password', wide: true },
-    { name: 'nueva', label: 'Nueva contraseña', type: 'password', policy: true, wide: true, help: 'De 10 a 72 caracteres, con letras y números.' },
-    { name: 'confirmacion', label: 'Repite la nueva contraseña', type: 'password', wide: true },
-  ],
-  rules: [(v) => v.nueva && v.confirmacion !== v.nueva && ['confirmacion', 'Las contraseñas no coinciden.']],
-  submit: ({ actual, nueva }) => api('/auth/clave', { method: 'PUT', data: { actual, nueva } }),
-  success: 'Contraseña actualizada. Las demás sesiones se cerraron.',
-}));
+$('#change-password').addEventListener('click', () => {
+  account.open = false;
+  $('summary', account).focus();
+  openForm({
+    title: 'Cambiar mi contraseña', submitLabel: 'Actualizar',
+    fields: [
+      { name: 'actual', label: 'Contraseña actual', type: 'password', wide: true },
+      { name: 'nueva', label: 'Nueva contraseña', type: 'password', policy: true, wide: true, help: 'De 10 a 72 caracteres, con letras y números.' },
+      { name: 'confirmacion', label: 'Repite la nueva contraseña', type: 'password', wide: true },
+    ],
+    rules: [(v) => v.nueva && v.confirmacion !== v.nueva && ['confirmacion', 'Las contraseñas no coinciden.']],
+    submit: ({ actual, nueva }) => api('/auth/clave', { method: 'PUT', data: { actual, nueva } }),
+    success: 'Contraseña actualizada. Las demás sesiones se cerraron.',
+  });
+});
 
 let route;
 let lastHash = location.hash;
@@ -74,7 +117,7 @@ function render(focus = false) {
   const label = key === 'dashboard' && studentTitle ? studentTitle : item.title;
   route?.abort();
   route = new AbortController();
-  $('#location-label').textContent = label;
+  main.dataset.view = key;
   document.title = `${label} · Aula`;
   for (const link of menu.querySelectorAll('a')) {
     if (link.hash === `#${key}`) link.setAttribute('aria-current', 'page');
