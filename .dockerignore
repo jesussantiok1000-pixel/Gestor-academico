@@ -11,3 +11,5 @@
 !frontend/**
 !scripts/
 !scripts/**
+scripts/start-phpmyadmin.ps1
+scripts/phpmyadmin.config.php

@@ -2,6 +2,10 @@
 
 Aplicación web para administrar **estudiantes, docentes, cursos y notas**. Incluye búsqueda, paginación, confirmación de borrado, un panel de indicadores y promedios por estudiante y curso.
 
+## Qué problema resuelve
+
+Aula reúne el registro académico en una sola base. El personal puede encontrar estudiantes por DNI, identificar docentes por especialidad, asignar responsables a los cursos y consultar calificaciones sin cruzar archivos manualmente. Las restricciones de MySQL evitan DNIs, correos o evaluaciones duplicadas y conservan las relaciones al borrar registros. El panel calcula los promedios y muestra la distribución de las notas para el seguimiento académico.
+
 ## Instalar en local
 
 Requisitos: Node.js 24, npm y MySQL 8.4. Crea una base vacía y un usuario exclusivo del proyecto. Como administrador, ejecuta estas instrucciones en el cliente MySQL.
@@ -27,6 +31,16 @@ Abre [Aula en local](http://127.0.0.1:3000). La carga de datos ficticios es opci
 
 La migración registra versiones y sumas de verificación. Si necesitas importar con un cliente MySQL, selecciona la base y ejecuta, en orden, `database/gestion_academica.sql`, `database/procedimientos.sql` y `database/002_busqueda.sql`. Para gestionar instalaciones posteriores con versiones, usa `npm run db:migrate` desde el inicio.
 
+## Administrar MySQL con phpMyAdmin
+
+En Windows con XAMPP puedes abrir una instancia local de phpMyAdmin configurada para la base de Aula. El script usa PHP y phpMyAdmin de XAMPP y prepara la configuración en la carpeta `.runtime` del proyecto.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-phpmyadmin.ps1
+```
+
+Abre [phpMyAdmin de Aula](http://127.0.0.1:8081) e inicia sesión con `DB_USER` y `DB_PASSWORD` de `.env`. El puerto de MySQL se lee de `DB_PORT`. En el equipo de desarrollo es `13306`. Puedes revisar las tablas, ejecutar SQL y consultar las rutinas de la base. Si XAMPP está en otra carpeta, pasa `-XamppRoot` con su ruta.
+
 ## Arquitectura
 
 ```mermaid
@@ -51,6 +65,8 @@ flowchart LR
 | Datos | `database/` | Tablas, restricciones, procedimientos y cliente MySQL compartido |
 
 Los cursos referencian a un docente y las notas referencian a un estudiante y un curso. Una evaluación solo puede registrarse una vez por pareja de estudiante y curso. La nota admite de 0 a 20 con dos decimales. El promedio general usa todas las evaluaciones individuales, y el promedio por curso usa solamente las evaluaciones de ese curso. MySQL protege las relaciones y evita borrar registros asociados.
+
+Para comprobar la instalación de Sails ejecuta `npm exec -- sails --version`. La búsqueda `GET /api/estudiantes?q=Rivera` entra por `backend-sails/config/routes.js`, recibe los filtros en el controlador y llama al servicio de registros. Este ejecuta `sp_listar_estudiantes` con parámetros mediante el cliente `mysql2`. La acción **Consultar** de cada tabla usa el endpoint de detalle y su procedimiento correspondiente.
 
 ## API REST
 
@@ -107,3 +123,4 @@ Railway administra `PORT`. Express usa el puerto interno 3001, accesible únicam
 - `v0.1.0` · Esquema relacional y procedimientos iniciales.
 - `v0.2.0` · Backend Sails, servicio Express y flujo CRUD con interfaz responsive.
 - `v1.0.0` · Verificación de integración y configuración de despliegue.
+- `v1.1.0` · Consulta individual desde la interfaz y acceso local de administración con phpMyAdmin.

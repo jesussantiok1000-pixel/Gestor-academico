@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { openDetails } from './detalle.js';
 import { confirmRemoval, openEditor } from './editor.js';
 import { openAverages } from './promedios.js';
 import { $, escape, formatGrade, formatNumber, icon } from './vista.js';
@@ -72,6 +73,7 @@ export function showRecords(main, key, module, signal) {
             <tbody>${datos.map((record) => `<tr>
               ${cells(record, module.columns)}
               <td>
+                <button class="icon-button" type="button" data-action="view" data-id="${record.id}" title="Consultar" aria-label="Consultar ${escape(module.label(record))}">${icon('eye')}</button>
                 <button class="icon-button" type="button" data-action="edit" data-id="${record.id}" title="Editar" aria-label="Editar ${escape(module.label(record))}">${icon('pencil')}</button>
                 <button class="icon-button delete" type="button" data-action="delete" data-id="${record.id}" title="Eliminar" aria-label="Eliminar ${escape(module.label(record))}">${icon('trash3')}</button>
               </td>
@@ -113,6 +115,7 @@ export function showRecords(main, key, module, signal) {
 
     const record = records.find(({ id }) => id === Number(button.dataset.id));
     if (!record) return;
+    if (button.dataset.action === 'view') openDetails(key, module, record.id);
     if (button.dataset.action === 'edit') openEditor(key, module, record.id, load);
     if (button.dataset.action === 'delete') confirmRemoval(key, module, record, load);
   });

@@ -214,6 +214,9 @@ dialog::backdrop { background: #0d1c33a3; }
 .dialog-heading h2 { margin: 0; }
 .dialog-body { padding: 19px 22px; }
 .dialog-actions { justify-content: flex-end; border-top: 1px solid var(--line); }
+.record-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 16px; margin: 0; }
+.record-details dt { color: var(--muted); font-size: .84rem; }
+.record-details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .form-error { color: #922936; background: #fff0f2; border-radius: 6px; padding: 10px; margin: 12px 0 0; }
 .notification:not(:empty) { position: fixed; z-index: 5; right: 18px; bottom: 18px; max-width: min(420px, calc(100% - 36px)); padding: 13px 17px; background: #162f4c; color: white; border-radius: 8px; box-shadow: 0 6px 24px #101f3a39; }
 .notification[data-error="true"] { background: #812e3a; }
