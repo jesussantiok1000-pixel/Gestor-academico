@@ -6,3 +6,4 @@ node_modules/
 *.log
 coverage/
 database/dist/aula_admin.sql
+/credenciales.md
