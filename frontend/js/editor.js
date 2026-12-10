@@ -12,7 +12,7 @@ let current;
 function fieldMarkup(field) {
   const id = `field-${field.name}`;
   const cssClass = field.options ? 'form-select' : 'form-control';
-  const attributes = `id="${id}" name="${field.name}" class="${cssClass}" aria-describedby="${id}-error" required`;
+  const attributes = `id="${id}" name="${field.name}" class="${cssClass}" aria-describedby="${id}-error" required disabled`;
   const number = field.type === 'number';
   const input = field.options
     ? `<select ${attributes}><option value="">Cargando opciones…</option></select>`
@@ -72,7 +72,9 @@ export async function openEditor(key, module, id, reload) {
       showError(`Registra primero en: ${missing.map(({ field }) => field.options).join(', ')}.`);
       return;
     }
+    for (const input of fieldsElement.querySelectorAll('input, select')) input.disabled = false;
     save.disabled = false;
+    $('input, select', fieldsElement)?.focus();
   } catch (error) {
     if (!controller.signal.aborted) showError(error.message);
   }

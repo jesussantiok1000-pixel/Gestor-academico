@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!backend-sails/
+!backend-sails/**
+!backend-express/
+!backend-express/**
+!database/
+!database/**
+!frontend/
+!frontend/**
+!scripts/
+!scripts/**
